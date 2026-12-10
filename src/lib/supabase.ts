@@ -1,10 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.PUBLIC_SUPABASE_URL;
-const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+const url = String(import.meta.env.PUBLIC_SUPABASE_URL ?? '').trim();
+const key = String(import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '').trim();
 
 /** False until real Supabase keys are set, so the UI can explain instead of crashing. */
-export const isConfigured = Boolean(url && key && !url.includes('YOUR-PROJECT'));
+export const isConfigured = Boolean(/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(url) && key && !url.includes('YOUR-PROJECT'));
 
 // Implicit flow on purpose: a confirmation or reset link opened on a different device
 // than the one that requested it (very common on phones) still works.

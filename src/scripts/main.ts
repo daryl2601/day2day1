@@ -23,6 +23,7 @@ const phaseEl = $('#hud-phase');
 const barEl = $('#hud-bar');
 let lastClock = '';
 function updateClock(hrs: number) {
+  (window as unknown as { __d2dHours: number }).__d2dHours = hrs;
   if (!clockEl || !phaseEl) return;
   const p = Math.min(Math.max((hrs - 6) / 18, 0), 1);
   const h = Math.floor(hrs) % 24;
@@ -257,22 +258,38 @@ $$('[data-nav]').forEach((sec) => {
 
 /* ---------- pointer delight ---------- */
 if (finePointer && !reduced) {
-  // soft cursor halo
-  const halo = document.createElement('div');
-  halo.className = 'halo';
-  document.body.appendChild(halo);
-  const hx = gsap.quickTo(halo, 'x', { duration: 0.35, ease: 'power3' });
-  const hy = gsap.quickTo(halo, 'y', { duration: 0.35, ease: 'power3' });
+  // gnomon cursor: a small sundial pin. Its shadow swings and stretches with the sun in the sky.
+  const g = document.createElement('div');
+  g.className = 'gnomon';
+  g.innerHTML = '<i class="gnomon__shadow"></i><i class="gnomon__pin"></i>';
+  document.body.appendChild(g);
+  document.documentElement.classList.add('has-gnomon');
+  const shadow = g.querySelector<HTMLElement>('.gnomon__shadow')!;
+  const gx = gsap.quickTo(g, 'x', { duration: 0.12, ease: 'power3' });
+  const gy = gsap.quickTo(g, 'y', { duration: 0.12, ease: 'power3' });
+  let reach = 1;
+  const paintShadow = () => {
+    const hrs = (window as unknown as { __d2dHours?: number }).__d2dHours ?? 12;
+    const k = Math.min(Math.max((hrs - 6) / 12, 0), 1); // 0 sunrise .. 1 sunset
+    const night = hrs < 6 || hrs > 18;
+    const angle = night ? 90 : 20 + 140 * k; // morning: points right, noon: down, evening: left
+    const len = night ? 18 : 16 + 44 * (1 - Math.sin(k * Math.PI)); // long near the horizon, short at noon
+    shadow.style.transform = `rotate(${angle}deg)`;
+    shadow.style.width = `${len * reach}px`;
+    shadow.style.opacity = night ? '0.5' : '1';
+  };
+  gsap.ticker.add(paintShadow);
   window.addEventListener('pointermove', (e) => {
-    hx(e.clientX);
-    hy(e.clientY);
-    halo.classList.add('is-on');
+    gx(e.clientX);
+    gy(e.clientY);
+    g.classList.add('is-on');
   }, { passive: true });
   document.addEventListener('pointerover', (e) => {
     const t = (e.target as HTMLElement).closest('a, button, input, textarea, label, [data-cursor]');
-    halo.classList.toggle('is-link', !!t);
+    g.classList.toggle('is-link', !!t);
+    reach = t ? 1.7 : 1;
   });
-  document.addEventListener('mouseleave', () => halo.classList.remove('is-on'));
+  document.addEventListener('mouseleave', () => g.classList.remove('is-on'));
 
   // magnetic buttons
   $$('[data-magnetic]').forEach((el) => {

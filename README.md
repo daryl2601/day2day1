@@ -93,3 +93,7 @@ The file "day2day brand and explainers" holds an animated logo reveal, a Smart A
 Dashboard route behind login, per-user habit sync in Supabase (with Row Level Security), PWA/offline mode, Turnstile on the signup form (free) if bots appear.
 
 The privacy and terms pages are starter text. Have them reviewed before launch.
+
+## Type & cursor
+- Headlines: Bodoni Moda (classic high-contrast serif). Body and UI: Hanken Grotesk. Times and labels: IBM Plex Mono. All self-hosted through Fontsource, so there are no Google Fonts requests.
+- Cursor: a small sundial pin on desktop. Its shadow swings and stretches with the sun in the sky as you scroll, and the pin turns hollow over links. Touch devices and reduced-motion users get the normal cursor.
