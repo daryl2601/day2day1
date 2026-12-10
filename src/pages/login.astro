@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import AuthCard from '../components/AuthCard.tsx';
+---
+<Base title="Log in · day2day" sky={0.55} nav={false}>
+  <main class="page-auth">
+    <div style="width:min(100%,520px)">
+      <a class="back" href="/">← day2day.fun</a>
+      <AuthCard client:load initial="login" />
+    </div>
+  </main>
+</Base>

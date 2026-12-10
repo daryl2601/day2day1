@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Welcome from '../components/Welcome.tsx';
+---
+<Base title="Welcome · day2day" sky={0.05} nav={false}>
+  <main class="page-auth">
+    <div style="width:min(100%,520px)">
+      <Welcome client:load />
+    </div>
+  </main>
+</Base>

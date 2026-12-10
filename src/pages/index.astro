@@ -1,0 +1,208 @@
+---
+import Base from '../layouts/Base.astro';
+import Habits from '../components/Habits.tsx';
+import Focus from '../components/Focus.tsx';
+import Money from '../components/Money.tsx';
+import Notes from '../components/Notes.tsx';
+import Mood from '../components/Mood.tsx';
+import AuthCard from '../components/AuthCard.tsx';
+import SmartAdd from '../components/SmartAdd.tsx';
+
+const ticker = ['habits', 'focus', 'spending', 'quick lists', 'mood', 'free forever basics', 'works offline-ish', 'no ads', 'your data stays yours', 'built for real days'];
+const year = new Date().getFullYear();
+---
+<Base>
+  <!-- HUD -->
+  <div class="hud" aria-hidden="true">
+    <div class="hud__rail"><i id="hud-bar"></i></div>
+    <div><b id="hud-time">06:00</b><br /><span class="hud__label" id="hud-phase">Dawn</span></div>
+  </div>
+  <button class="live" id="live-toggle" type="button" aria-pressed="true" title="Start the sky at your real local time, or at dawn">
+    <i aria-hidden="true"></i><span>Live time</span>
+  </button>
+  <nav class="dots" aria-label="Sections">
+    <a href="#top" aria-label="Dawn"><span>Dawn</span></a>
+    <a href="#rituals" aria-label="Morning"><span>Morning</span></a>
+    <a href="#focus" aria-label="Midday"><span>Midday</span></a>
+    <a href="#money" aria-label="Afternoon"><span>Afternoon</span></a>
+    <a href="#notes" aria-label="Dusk"><span>Dusk</span></a>
+    <a href="#mood" aria-label="Evening"><span>Evening</span></a>
+    <a href="#join" aria-label="Night"><span>Night</span></a>
+  </nav>
+
+  <main id="top">
+    <!-- DAWN -->
+    <section class="hero" data-nav id="hero">
+      <div class="wrap hero__inner">
+        <span class="eyebrow" data-greeting>A whole day, scrolled</span>
+        <h1 class="display" data-split>Make today <em>yours.</em></h1>
+        <div class="hero__row">
+          <p class="lead" data-reveal>
+            day2day is a small, calm toolkit for the things a normal day is made of: habits, focus, money, to-dos and how you feel. Scroll down and watch one day go by.
+          </p>
+          <div class="hero__cta" data-reveal>
+            <a class="btn" href="#join" data-magnetic>Get early access <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn--ghost" href="#rituals" data-magnetic>Try the tools</a>
+          </div>
+        </div>
+        <SmartAdd client:load />
+        <span class="scrollcue" aria-hidden="true"><i></i>Scroll to move the sun</span>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        {[...ticker, ...ticker, ...ticker, ...ticker].map((t) => <span>{t}</span>)}
+      </div>
+    </div>
+
+    <div id="toolkit"></div>
+
+    <!-- MORNING -->
+    <section class="chapter" id="rituals" data-nav>
+      <div class="wrap chapter__grid">
+        <div class="chapter__text">
+          <span class="chapter__time">07:30 · Morning</span>
+          <h2 class="display" data-split>Small rituals, big weeks.</h2>
+          <p class="lead" data-reveal>Pick a few things worth repeating. Tap to tick them off and watch the ring close. No guilt trips when you miss one.</p>
+          <ul class="points" data-reveal>
+            <li>Streaks that forgive a missed day</li>
+            <li>Rings you can read at a glance</li>
+            <li>Gentle nudges, never nagging</li>
+          </ul>
+        </div>
+        <div class="chapter__stage"><Habits client:idle /></div>
+      </div>
+    </section>
+
+    <!-- MIDDAY -->
+    <section class="chapter chapter--flip" id="focus" data-nav>
+      <div class="wrap chapter__grid">
+        <div class="chapter__text">
+          <span class="chapter__time">12:30 · Midday</span>
+          <h2 class="display" data-split>Deep work, one block at a time.</h2>
+          <p class="lead" data-reveal>A focus timer that respects your attention. Start a block, let the ring drain, take a real break. It keeps time even if you switch tabs.</p>
+          <ul class="points" data-reveal>
+            <li>Focus, short and long breaks</li>
+            <li>Time shows in the tab title</li>
+            <li>Quiet by default</li>
+          </ul>
+        </div>
+        <div class="chapter__stage"><Focus client:idle /></div>
+      </div>
+    </section>
+
+    <!-- AFTERNOON -->
+    <section class="chapter" id="money" data-nav>
+      <div class="wrap chapter__grid">
+        <div class="chapter__text">
+          <span class="chapter__time">15:45 · Afternoon</span>
+          <h2 class="display" data-split>Know where it went.</h2>
+          <p class="lead" data-reveal>Log a coffee, a bus fare, a bill in a single tap. See the day split into colours instead of a wall of numbers.</p>
+          <ul class="points" data-reveal>
+            <li>One-tap logging</li>
+            <li>Works in any currency</li>
+            <li>Your numbers are never sold</li>
+          </ul>
+        </div>
+        <div class="chapter__stage"><Money client:idle /></div>
+      </div>
+    </section>
+
+    <!-- DUSK -->
+    <section class="chapter chapter--flip" id="notes" data-nav>
+      <div class="wrap chapter__grid">
+        <div class="chapter__text">
+          <span class="chapter__time">18:20 · Dusk</span>
+          <h2 class="display" data-split>Empty your head onto a list.</h2>
+          <p class="lead" data-reveal>Jot it down before it slips away. Check it off when it is done. This demo saves on your device so you can see it stick.</p>
+          <ul class="points" data-reveal>
+            <li>Capture in seconds</li>
+            <li>Satisfying to finish</li>
+            <li>Stays private on your device</li>
+          </ul>
+        </div>
+        <div class="chapter__stage"><Notes client:idle /></div>
+      </div>
+    </section>
+
+    <!-- EVENING -->
+    <section class="chapter" id="mood" data-nav>
+      <div class="wrap chapter__grid">
+        <div class="chapter__text">
+          <span class="chapter__time">21:00 · Evening</span>
+          <h2 class="display" data-split>End the day kindly.</h2>
+          <p class="lead" data-reveal>One tap to say how today felt. Over weeks it turns into a pattern you can learn from, without any pressure to be happy.</p>
+        </div>
+        <div class="chapter__stage"><Mood client:idle /></div>
+      </div>
+    </section>
+
+    <!-- BENTO -->
+    <section class="bento-wrap" aria-labelledby="bento-h">
+      <div class="wrap">
+        <div class="bento-head">
+          <span class="eyebrow">What’s coming</span>
+          <h2 id="bento-h" class="display" data-split>Everyday tools, one calm place.</h2>
+        </div>
+        <div class="bento" data-stagger>
+          <article class="glass tile tile--wide spot"><span class="tag tag--live">Opening first</span><div><div class="tile__icon">🌱</div><h3>Habits &amp; rituals</h3><p>Streaks that forgive, rings that close, reminders that are actually kind.</p></div></article>
+          <article class="glass tile spot"><span class="tag tag--live">Opening first</span><div><div class="tile__icon">⏱️</div><h3>Focus timer</h3><p>Deep-work blocks and real breaks.</p></div></article>
+          <article class="glass tile spot"><span class="tag">Soon</span><div><div class="tile__icon">🧾</div><h3>Money diary</h3><p>Spending, bills and goals in plain colours.</p></div></article>
+          <article class="glass tile tile--wide spot"><span class="tag">Soon</span><div><div class="tile__icon">🗒️</div><h3>Notes &amp; lists</h3><p>Fast capture, shared lists for the household, nothing to set up.</p></div></article>
+          <article class="glass tile spot"><span class="tag">Soon</span><div><div class="tile__icon">🌦️</div><h3>Day at a glance</h3><p>Weather, plans and prayers or reminders on one screen.</p></div></article>
+          <article class="glass tile spot"><span class="tag">Later</span><div><div class="tile__icon">🤝</div><h3>Shared days</h3><p>Plan with family, friends or flatmates.</p></div></article>
+          <article class="glass tile spot"><span class="tag">Later</span><div><div class="tile__icon">📴</div><h3>Offline-first</h3><p>Built for patchy data and low-end phones.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRINCIPLES -->
+    <section class="principles" id="principles" data-nav>
+      <div class="wrap">
+        <span class="eyebrow">Principles</span>
+        <h2 class="display" data-split>Built around people, not metrics.</h2>
+        <div class="principles__grid" data-stagger>
+          <div class="glass principle spot"><b>01</b><h3>Free where it matters</h3><p>The everyday basics stay free. We keep the site light so it runs on any phone and any network.</p></div>
+          <div class="glass principle spot"><b>02</b><h3>Your data is yours</h3><p>No ads, no selling, no tracking pixels. Export or delete your account whenever you want.</p></div>
+          <div class="glass principle spot"><b>03</b><h3>Calm by design</h3><p>No dark patterns or guilt. Tools that help for a minute and let you get back to your day.</p></div>
+          <div class="glass principle spot"><b>04</b><h3>Built in the open</h3><p>We lean on open-source ideas and tell you what we use. Tell us what you need next.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NIGHT / JOIN -->
+    <section class="join" id="join" data-nav>
+      <div class="wrap join__grid">
+        <div>
+          <span class="chapter__time">23:30 · Night</span>
+          <h2 class="display" data-split>Meet us tomorrow.</h2>
+          <p class="lead" data-reveal>Create a free account to get early access, keep your streaks across devices and help shape what we build next.</p>
+          <ul class="perks" data-reveal>
+            <li>First access to every tool as it opens</li>
+            <li>A confirmation email, nothing spammy</li>
+            <li>Leave any time and take your data with you</li>
+          </ul>
+        </div>
+        <div data-reveal><AuthCard client:load /></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot__cols">
+        <div class="foot__about">
+          <a class="brand" href="/"><span class="brand__dot"></span>day2day<small>.fun</small></a>
+          <p>Small tools for ordinary days. Made with care, hosted lightly, free to start.</p>
+        </div>
+        <div><h4>Toolkit</h4><ul><li><a href="#rituals">Habits</a></li><li><a href="#focus">Focus</a></li><li><a href="#money">Money</a></li><li><a href="#notes">Lists</a></li><li><a href="#mood">Mood</a></li></ul></div>
+        <div><h4>Account</h4><ul><li><a href="#join">Sign up</a></li><li><a href="/login">Log in</a></li><li><a href="/login?forgot=1">Reset password</a></li></ul></div>
+        <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li></ul></div>
+      </div>
+      <p class="wordmark" aria-hidden="true">day2day</p>
+      <div class="foot__base"><span>© {year} day2day.fun</span><span>Good night. See you at dawn.</span></div>
+    </div>
+  </footer>
+</Base>

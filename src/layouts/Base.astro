@@ -1,0 +1,60 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource/dm-mono/400.css';
+import '@fontsource/dm-mono/500.css';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Lock the sky at a point of the day (0-1) instead of scroll-driving it. Used on auth pages. */
+  sky?: number;
+  nav?: boolean;
+}
+const {
+  title = 'day2day — a whole day, in your pocket',
+  description = 'day2day is a free, open-minded toolkit for the small things that make up a day: habits, focus, spending, notes and mood. Join the early list.',
+  sky,
+  nav = true,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#07050f" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body data-sky={sky}>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+
+    {nav && (
+      <header class="bar">
+        <a class="brand" href="/" aria-label="day2day home"><span class="brand__dot"></span>day2day<small>.fun</small></a>
+        <nav class="pill-nav" aria-label="Primary">
+          <a href="/#toolkit">Toolkit</a>
+          <a href="/#principles">Principles</a>
+          <a href="/login">Log in</a>
+          <a class="cta" href="/#join" data-magnetic>Join free</a>
+        </nav>
+      </header>
+    )}
+
+    <slot />
+
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>
