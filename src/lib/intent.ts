@@ -187,11 +187,15 @@ export function remoteProvider(endpoint: string): IntentProvider {
     name: 'remote',
     async parse(text, ctx) {
       try {
+        // The AI endpoint is for signed-in people only (it spends a shared quota). Guests stay on-device.
+        const { authToken } = await import('./sync');
+        const token = await authToken();
+        if (!token) return parseLocal(text);
         const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), 4000);
+        const timer = setTimeout(() => ctl.abort(), 4500);
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
           body: JSON.stringify({ text: text.slice(0, 200), part: ctx.part, timeZone: ctx.timeZone }),
           signal: ctl.signal,
         });
@@ -205,7 +209,8 @@ export function remoteProvider(endpoint: string): IntentProvider {
   };
 }
 
-const endpoint = import.meta.env.PUBLIC_INTENT_ENDPOINT;
+// Default to the built-in Gemini function. If it is not deployed or has no key, the on-device parser answers instead.
+const endpoint = import.meta.env.PUBLIC_INTENT_ENDPOINT ?? '/api/intent';
 export const provider: IntentProvider = endpoint ? remoteProvider(endpoint) : localProvider;
 
 /** Tell the page's widgets what happened. They listen in their own islands. */

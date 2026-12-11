@@ -103,8 +103,9 @@ export default function AuthCard({ initial = 'signup' as Mode }: { initial?: Mod
       <div className="glass auth" id="auth-card">
         <div className="sent">
           <div className="envelope" aria-hidden="true">🌅</div>
-          <h3>You’re on the list</h3>
-          <p className="auth__sub">Signed in as <b>{session.user.email}</b>. We’ll email you the moment the first tools open up.</p>
+          <h3>You’re in</h3>
+          <p className="auth__sub">Signed in as <b>{session.user.email}</b>. Your day syncs across devices and the AI planner is unlocked.</p>
+          <a className="btn" href="/today">Open my day →</a>
           <button className="btn btn--ghost" onClick={() => supabase?.auth.signOut()}>Sign out</button>
         </div>
       </div>

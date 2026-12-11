@@ -1,6 +1,6 @@
 ---
-import '@fontsource-variable/bodoni-moda/opsz.css';
-import '@fontsource-variable/bodoni-moda/opsz-italic.css';
+import Genie from '../components/Genie.tsx';
+import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/hanken-grotesk';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
@@ -47,6 +47,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <nav class="pill-nav" aria-label="Primary">
           <a href="/#toolkit">Toolkit</a>
           <a href="/#principles">Principles</a>
+          <a href="/today" class="keep">My day</a>
           <a href="/login">Log in</a>
           <a class="cta" href="/#join" data-magnetic>Join free</a>
         </nav>
@@ -54,6 +55,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     )}
 
     <slot />
+
+    {nav && <Genie client:idle={{ timeout: 1500 }} />}
 
     <script>
       import '../scripts/main.ts';

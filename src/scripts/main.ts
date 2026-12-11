@@ -3,6 +3,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { createSky } from './shader';
 import { localContext } from '../lib/intent';
+import { createWeatherFx, type Fx } from './wx';
+import '../lib/sync';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +18,13 @@ const canvas = $<HTMLCanvasElement>('#sky');
 const sky = canvas ? createSky(canvas, { reducedMotion: reduced }) : null;
 const locked = document.body.dataset.sky ? parseFloat(document.body.dataset.sky) : null;
 if (locked !== null && sky) sky.setProgress(locked, true);
+
+// The Today page drives the sky and weather from the real forecast through these two events.
+window.addEventListener('d2d:sky', (e) => sky?.setProgress((e as CustomEvent<{ p: number }>).detail.p));
+const wxCanvas = $<HTMLCanvasElement>('#wx');
+const wxVeil = $('#wx-veil');
+const wx = wxCanvas && wxVeil ? createWeatherFx(wxCanvas, wxVeil, reduced) : null;
+window.addEventListener('d2d:wx', (e) => wx?.set((e as CustomEvent<Fx>).detail));
 
 /* ---------- clock HUD ---------- */
 const clockEl = $('#hud-time');
@@ -176,6 +185,13 @@ function splitChars(el: HTMLElement) {
     el.appendChild(w);
     el.appendChild(document.createTextNode(' '));
   }
+  // Blend cream > gold > pink > lavender across the letters, so headings are never flat white.
+  const stops = [[255, 241, 214], [255, 194, 122], [255, 122, 168], [183, 155, 255]];
+  chars.forEach((c, i) => {
+    const t = chars.length > 1 ? (i / (chars.length - 1)) * (stops.length - 1) : 0;
+    const k = Math.min(Math.floor(t), stops.length - 2), f = t - k;
+    c.style.color = `rgb(${stops[k].map((v, j) => Math.round(v + (stops[k + 1][j] - v) * f)).join(',')})`;
+  });
   return chars;
 }
 
@@ -226,16 +242,19 @@ if (!reduced) {
     gsap.to(heroInner, { yPercent: -12, opacity: 0.0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 20%', scrub: true } });
   }
 
+  // hide the live clock while the footer is in view
+  const foot = $('.foot');
+  if (foot) ScrollTrigger.create({ trigger: foot, start: 'top 85%', end: 'max', onUpdate: (self) => document.documentElement.classList.toggle('at-foot', self.progress > 0) });
+
   // footer wordmark letters rise
   const wm = $('.wordmark');
   if (wm) {
-    const chars = splitChars(wm);
-    gsap.set(chars, { yPercent: 105 });
+    gsap.set(wm, { yPercent: 28, opacity: 0 });
     ScrollTrigger.create({
       trigger: wm,
-      start: 'top 95%',
+      start: 'top 98%',
       once: true,
-      onEnter: () => gsap.to(chars, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.06 }),
+      onEnter: () => gsap.to(wm, { yPercent: 0, opacity: 1, duration: 1.4, ease: 'expo.out' }),
     });
   }
 } else {

@@ -95,5 +95,34 @@ Dashboard route behind login, per-user habit sync in Supabase (with Row Level Se
 The privacy and terms pages are starter text. Have them reviewed before launch.
 
 ## Type & cursor
-- Headlines: Bodoni Moda (classic high-contrast serif). Body and UI: Hanken Grotesk. Times and labels: IBM Plex Mono. All self-hosted through Fontsource, so there are no Google Fonts requests.
+- Headlines: Bricolage Grotesque (heavy, tight), coloured with a cream > gold > pink > lavender blend. Body and UI: Hanken Grotesk. Times and labels: IBM Plex Mono. All self-hosted through Fontsource, so there are no Google Fonts requests.
 - Cursor: a small sundial pin on desktop. Its shadow swings and stretches with the sun in the sky as you scroll, and the pin turns hollow over links. Touch devices and reduced-motion users get the normal cursor.
+
+
+## The real app: /today
+
+`/today` is the working product, not a demo. It detects where you are, reads the live forecast, air quality and sun times, and lets you drag through the next 24 hours: the sky, rain, snow, fog and storms on screen all follow the real forecast for your place, and the advice cards change with each hour. It also lists cafés, parks, pharmacies and shops near you, builds a plan, and holds your habits, focus timer, spending, list and mood.
+
+How location works (all free, no keys):
+- Approximate place: `functions/api/context.ts` returns Cloudflare's network-based city. No permission prompt, city-level only.
+- Exact place: only after the person presses "Use my exact location". Rounded to about 100 m and stored in their browser (`d2dloc-place`, never synced).
+- Or type a city (Open-Meteo geocoder).
+- Weather and air: Open-Meteo. Place names and nearby places: OpenStreetMap (Nominatim, Overpass). Both are free public services with fair-use limits, so keep traffic modest and keep the attribution in the page footer.
+
+### One-time setup for accounts, sync and AI
+1. **Sync:** Supabase > SQL Editor > paste `supabase/schema.sql` > Run. One private row per person, protected by row-level security.
+2. **Gemini (Google AI Studio):** Cloudflare Pages > your project > Settings > Variables and Secrets > add `GEMINI_API_KEY` as an **encrypted** secret. Optional `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). Redeploy.
+3. The two functions (`/api/plan`, `/api/intent`) only answer signed-in people (they verify the Supabase token), so strangers cannot spend your key. The key never reaches the browser.
+4. The Functions read the same `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` variables you already set.
+
+Free-tier limits for Gemini change; check your own limits in Google AI Studio (aistudio.google.com/rate-limit). If the limit is hit or the key is missing, the app quietly falls back to the on-device planner and parser.
+
+### How sync works
+The habits, list, spending and mood data live in your browser first (works offline). When signed in, those four keys are mirrored into one `user_state` row; the newest write per key wins. Two devices editing the same list at the same moment can overwrite each other's last change.
+
+## Dayo, the wish spirit
+An original character (SVG drawn in code, no images) who flies in once a day, perches bottom-left and asks for a wish. Tapping him opens a small panel with today's whisper, five quick wishes and a free-text box. Replies are a warm line plus one tiny step that can be added to the list.
+- Works offline: `src/lib/genie.ts` holds all the words and a keyword classifier.
+- Signed-in people get Gemini-written replies via `functions/api/wish.ts` (falls back to the on-device ones).
+- If a wish sounds like self-harm, Dayo never gives motivation lines. He shows a caring message that points to a trusted person and local emergency services, and the AI is not called.
+- "Let Dayo rest for today" hides him until tomorrow. Reduced-motion users get him perched with no flying or sparkles.

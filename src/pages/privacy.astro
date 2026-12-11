@@ -8,13 +8,17 @@ import Base from '../layouts/Base.astro';
       <h1 class="display">Privacy</h1>
       <p><em>Starter policy. Have it reviewed against the laws that apply to you (for example Nigeria’s NDPA and the GDPR if you serve EU users) before launch.</em></p>
       <h2>What we collect</h2>
-      <p>Your email address and a password (stored only as a salted hash by our authentication provider) when you create an account.</p>
+      <p>Your email address and a password (stored only as a salted hash by our authentication provider) when you create an account. If you are signed in, the habits, lists, spending and mood entries you log are saved to your private account so they follow you across devices.</p>
+      <h2>Location</h2>
+      <p>The My day page uses an approximate location that Cloudflare derives from your network connection, and an exact one only if you press “Use my exact location” and your browser allows it. Exact coordinates are rounded and kept in your browser. They are sent to Open-Meteo (weather and air quality) and to OpenStreetMap services (place names and nearby places) so those lookups can work. You can remove the stored location at any time with “Forget my location”.</p>
+      <h2>AI features</h2>
+      <p>When you are signed in and ask for a plan or use Smart Add, a short summary is sent through our server to Google’s Gemini API: the time, a weather summary, the name of your area (never coordinates), nearby place names, and the open tasks or sentence you typed. Please do not type secrets into task names. Without an account, everything is parsed on your device.</p>
       <h2>Why</h2>
-      <p>To let you sign in, confirm your email, reset your password and tell you when new tools open.</p>
+      <p>To let you sign in, confirm your email, reset your password, sync your data and tune the app to where you are.</p>
       <h2>Who processes it</h2>
-      <p>Supabase (accounts), Resend (transactional emails) and Cloudflare (hosting and delivery).</p>
+      <p>Supabase (accounts and synced data), Resend (transactional emails), Cloudflare (hosting and delivery), Open-Meteo and OpenStreetMap (weather and places), and Google (Gemini AI planner).</p>
       <h2>Demo tools</h2>
-      <p>The habit and list demos on the home page save to your own browser only. They are not sent to us.</p>
+      <p>The tools on the home page are demos that save nothing. The My day page saves to your browser, and to your account when you are signed in.</p>
       <h2>Your choices</h2>
       <p>You can ask us to export or delete your account at any time by emailing the address on the site.</p>
     </div>

@@ -49,7 +49,7 @@ export default function SmartAdd() {
       <form onSubmit={submit} role="search" aria-label="Tell day2day what you did">
         <label className="ask__label" htmlFor="ask-input">
           <span className="ask__spark" aria-hidden="true">✦</span>
-          {ctx ? `${ctx.greeting}. What’s happening?` : 'What’s happening?'}
+          {ctx ? `${ctx.greeting}${/[?!.]$/.test(ctx.greeting) ? '' : '.'} What’s happening?` : 'What’s happening?'}
         </label>
         <div className="ask__row">
           <input
