@@ -95,9 +95,7 @@ Dashboard route behind login, per-user habit sync in Supabase (with Row Level Se
 The privacy and terms pages are starter text. Have them reviewed before launch.
 
 ## Type & cursor
-- Headlines: Bricolage Grotesque (heavy, tight), coloured with a cream > gold > pink > lavender blend. Body and UI: Hanken Grotesk. Times and labels: IBM Plex Mono. All self-hosted through Fontsource, so there are no Google Fonts requests.
-- Cursor: a small sundial pin on desktop. Its shadow swings and stretches with the sun in the sky as you scroll, and the pin turns hollow over links. Touch devices and reduced-motion users get the normal cursor.
-
+Headlines: Bricolage Grotesque with a cream-to-lavender blend. Body: Hanken Grotesk. Cursor: a pointing hand on desktop.
 
 ## The real app: /today
 
@@ -126,3 +124,12 @@ An original character (SVG drawn in code, no images) who flies in once a day, pe
 - Signed-in people get Gemini-written replies via `functions/api/wish.ts` (falls back to the on-device ones).
 - If a wish sounds like self-harm, Dayo never gives motivation lines. He shows a caring message that points to a trusted person and local emergency services, and the AI is not called.
 - "Let Dayo rest for today" hides him until tomorrow. Reduced-motion users get him perched with no flying or sparkles.
+
+## Dayo chat, SEO and extra env vars
+- `/api/chat` is Dayo's conversation (Gemini, optional Google Search grounding). `/api/health` shows which secrets are set; while signed in, `/api/health?probe=1` makes one real Gemini call and shows Google's answer.
+- `/api/contact` (optional): set `RESEND_API_KEY` and `CONTACT_TO` as Cloudflare Secrets. Without them the form opens the visitor's email app.
+- Optional build vars: `PUBLIC_GSC_VERIFICATION` (Search Console meta tag), `PUBLIC_CF_ANALYTICS_TOKEN` (Cloudflare Web Analytics), `PUBLIC_CONTACT_EMAIL`.
+- SEO: sitemap.xml, robots.txt, llms.txt, JSON-LD (Organization, WebSite, FAQPage, HowTo, Article, Breadcrumb), canonical and Open Graph on every page. Account pages are noindex.
+
+## v8 additions
+Weekly recap and share card, reminders (local, fire while the app is open), share buttons on blog posts, invite link (`?ref=`), wish wall (run the new block at the end of `supabase/schema.sql`; approve wishes in Table Editor by setting `approved` to true), 7 more blog posts in `src/lib/site.ts`.

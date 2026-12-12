@@ -58,7 +58,7 @@ export default function AuthCard({ initial = 'signup' as Mode }: { initial?: Mod
         const { data, error } = await supabase.auth.signUp({
           email: mail,
           password,
-          options: { emailRedirectTo: `${siteOrigin()}/welcome` },
+          options: { emailRedirectTo: `${siteOrigin()}/welcome`, data: { ref: (() => { try { return localStorage.getItem('d2d-ref') || undefined; } catch { return undefined; } })() } },
         });
         if (error) throw error;
         if (data.user && data.user.identities?.length === 0) {

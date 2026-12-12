@@ -1,0 +1,9 @@
+---
+import Info from '../layouts/Info.astro';
+import ContactForm from '../components/ContactForm.tsx';
+import { CONTACT } from '../lib/site';
+---
+<Info title="Contact day2day" description="Contact day2day for support, feedback, account deletion or partnerships." h1="Contact">
+  <p>Send us a note and we will reply by email. You can also write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+  <ContactForm client:visible />
+</Info>

@@ -58,6 +58,15 @@ async function pull() {
   if (needPush) await push(); else status('synced');
 }
 
+const OWNER_KEY = 'd2dsync-owner';
+function wipeLocal() {
+  try {
+    for (const k of SYNC_KEYS) nativeRemove.call(localStorage, k);
+    nativeRemove.call(localStorage, 'd2dsync-meta');
+    sessionStorage.removeItem('d2dgenie-chat');
+  } catch {}
+}
+
 function start() {
   if (!supabase || !browser) return;
   // Notice every local write to a synced key and stamp it, so the newest copy can win later.
@@ -76,9 +85,22 @@ function start() {
   });
   supabase.auth.onAuthStateChange((evt, session) => {
     const next = session?.user.id ?? null;
-    if (next && next !== uid) { uid = next; pull(); }
+    if (next && next !== uid) {
+      // a different person signing in on this device must never inherit the last person's data
+      let owner: string | null = null;
+      try { owner = localStorage.getItem(OWNER_KEY); } catch {}
+      if (owner && owner !== next) { wipeLocal(); window.dispatchEvent(new Event('d2d:synced')); }
+      try { nativeSet.call(localStorage, OWNER_KEY, next); } catch {}
+      uid = next; pull();
+    }
     if (!next) { uid = null; status('off'); }
-    if (evt === 'SIGNED_OUT') status('off');
+    if (evt === 'SIGNED_OUT') {
+      status('off');
+      // signing out clears this device, the data stays safe in the account
+      wipeLocal();
+      try { localStorage.removeItem(OWNER_KEY); } catch {}
+      if (!location.pathname.startsWith('/login')) location.assign('/');
+    }
   });
   window.addEventListener('online', () => uid && push());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && uid) push(); });

@@ -277,39 +277,6 @@ $$('[data-nav]').forEach((sec) => {
 
 /* ---------- pointer delight ---------- */
 if (finePointer && !reduced) {
-  // gnomon cursor: a small sundial pin. Its shadow swings and stretches with the sun in the sky.
-  const g = document.createElement('div');
-  g.className = 'gnomon';
-  g.innerHTML = '<i class="gnomon__shadow"></i><i class="gnomon__pin"></i>';
-  document.body.appendChild(g);
-  document.documentElement.classList.add('has-gnomon');
-  const shadow = g.querySelector<HTMLElement>('.gnomon__shadow')!;
-  const gx = gsap.quickTo(g, 'x', { duration: 0.12, ease: 'power3' });
-  const gy = gsap.quickTo(g, 'y', { duration: 0.12, ease: 'power3' });
-  let reach = 1;
-  const paintShadow = () => {
-    const hrs = (window as unknown as { __d2dHours?: number }).__d2dHours ?? 12;
-    const k = Math.min(Math.max((hrs - 6) / 12, 0), 1); // 0 sunrise .. 1 sunset
-    const night = hrs < 6 || hrs > 18;
-    const angle = night ? 90 : 20 + 140 * k; // morning: points right, noon: down, evening: left
-    const len = night ? 18 : 16 + 44 * (1 - Math.sin(k * Math.PI)); // long near the horizon, short at noon
-    shadow.style.transform = `rotate(${angle}deg)`;
-    shadow.style.width = `${len * reach}px`;
-    shadow.style.opacity = night ? '0.5' : '1';
-  };
-  gsap.ticker.add(paintShadow);
-  window.addEventListener('pointermove', (e) => {
-    gx(e.clientX);
-    gy(e.clientY);
-    g.classList.add('is-on');
-  }, { passive: true });
-  document.addEventListener('pointerover', (e) => {
-    const t = (e.target as HTMLElement).closest('a, button, input, textarea, label, [data-cursor]');
-    g.classList.toggle('is-link', !!t);
-    reach = t ? 1.7 : 1;
-  });
-  document.addEventListener('mouseleave', () => g.classList.remove('is-on'));
-
   // magnetic buttons
   $$('[data-magnetic]').forEach((el) => {
     const qx = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'elastic.out(1, 0.6)' });
@@ -347,5 +314,41 @@ if (finePointer && !reduced) {
   });
 }
 
-document.fonts?.ready.then(() => ScrollTrigger.refresh());
-window.addEventListener('load', () => ScrollTrigger.refresh());
+/* ---------- keep scroll maths honest while islands hydrate ---------- */
+let refreshT: number | undefined;
+const softRefresh = () => {
+  window.clearTimeout(refreshT);
+  refreshT = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+};
+document.fonts?.ready.then(softRefresh);
+window.addEventListener('load', () => { softRefresh(); window.setTimeout(softRefresh, 1200); window.setTimeout(softRefresh, 3500); });
+window.addEventListener('d2d:synced', softRefresh);
+document.addEventListener('astro:hydrate', softRefresh as EventListener);
+if ('ResizeObserver' in window) {
+  let lastH = document.documentElement.scrollHeight;
+  new ResizeObserver(() => {
+    const h = document.documentElement.scrollHeight;
+    if (Math.abs(h - lastH) > 24) { lastH = h; softRefresh(); }
+  }).observe(document.body);
+}
+
+/* fail-safe: nothing the visitor has already scrolled past may stay hidden */
+const rescue = () => {
+  const vh = window.innerHeight;
+  $$<HTMLElement>('[data-reveal], [data-stagger] > *').forEach((el) => {
+    if (el.dataset.rescued) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < vh * 0.95 && parseFloat(getComputedStyle(el).opacity) < 0.05) {
+      el.dataset.rescued = '1';
+      gsap.to(el, { y: 0, autoAlpha: 1, scale: 1, duration: 0.7, ease: 'power3.out', overwrite: 'auto' });
+    }
+  });
+};
+window.setTimeout(rescue, 2500);
+window.addEventListener('scroll', () => { window.clearTimeout((rescue as any)._t); (rescue as any)._t = window.setTimeout(rescue, 900); }, { passive: true });
+
+/* remember who invited this visitor (a code only, no tracking) */
+try {
+  const r = new URLSearchParams(location.search).get('ref');
+  if (r && /^[a-z0-9]{4,12}$/i.test(r)) localStorage.setItem('d2d-ref', r);
+} catch {}

@@ -1,5 +1,7 @@
 ---
 import Genie from '../components/Genie.tsx';
+import AccountMenu from '../components/AccountMenu.tsx';
+import Festive from '../components/Festive.tsx';
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/hanken-grotesk';
 import '@fontsource/ibm-plex-mono/400.css';
@@ -12,13 +14,29 @@ interface Props {
   /** Lock the sky at a point of the day (0-1) instead of scroll-driving it. Used on auth pages. */
   sky?: number;
   nav?: boolean;
+  /** Keep out of search results (account pages). */
+  noindex?: boolean;
+  /** JSON-LD objects for this page. */
+  schema?: Record<string, unknown>[];
+  ogType?: 'website' | 'article';
 }
 const {
   title = 'day2day — a whole day, in your pocket',
   description = 'day2day is a free, open-minded toolkit for the small things that make up a day: habits, focus, spending, notes and mood. Join the early list.',
   sky,
   nav = true,
+  noindex = false,
+  schema = [],
+  ogType = 'website',
 } = Astro.props;
+const gsc = import.meta.env.PUBLIC_GSC_VERIFICATION;
+const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
+const ogImage = new URL('/og.png', Astro.site).toString();
+const siteSchema = [
+  { '@context': 'https://schema.org', '@type': 'Organization', name: 'day2day', url: 'https://day2day.fun', logo: 'https://day2day.fun/icon-512.png', sameAs: ['https://instagram.com/day2dayfun', 'https://x.com/day2dayfun', 'https://tiktok.com/@day2dayfun'] },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'day2day', url: 'https://day2day.fun', description },
+];
+const graph = noindex ? [] : [...siteSchema, ...schema];
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -31,13 +49,24 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="theme-color" content="#07050f" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta property="og:type" content="website" />
+    {noindex ? <meta name="robots" content="noindex,nofollow" /> : <meta name="robots" content="index,follow,max-image-preview:large" />}
+    {gsc && <meta name="google-site-verification" content={gsc} />}
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <meta property="og:site_name" content="day2day" />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
+    {graph.map((g) => <script type="application/ld+json" set:html={JSON.stringify(g)} />)}
+    {cfToken && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })}></script>}
   </head>
   <body data-sky={sky}>
+    <a class="skip" href="#main">Skip to content</a>
     <canvas id="sky" aria-hidden="true"></canvas>
     <div class="grain" aria-hidden="true"></div>
 
@@ -45,17 +74,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <header class="bar">
         <a class="brand" href="/" aria-label="day2day home"><span class="brand__dot"></span>day2day<small>.fun</small></a>
         <nav class="pill-nav" aria-label="Primary">
-          <a href="/#toolkit">Toolkit</a>
-          <a href="/#principles">Principles</a>
+          <a href="/how-it-works">How it works</a>
+          <a href="/blog">Blog</a>
+          <a href="/faq">FAQ</a>
           <a href="/today" class="keep">My day</a>
-          <a href="/login">Log in</a>
-          <a class="cta" href="/#join" data-magnetic>Join free</a>
+          <AccountMenu client:load />
         </nav>
       </header>
     )}
 
     <slot />
 
+    {nav && <Festive client:load />}
     {nav && <Genie client:idle={{ timeout: 1500 }} />}
 
     <script>

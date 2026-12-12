@@ -7,6 +7,7 @@ import Notes from '../components/Notes.tsx';
 import Mood from '../components/Mood.tsx';
 import AuthCard from '../components/AuthCard.tsx';
 import SmartAdd from '../components/SmartAdd.tsx';
+import WishWall from '../components/WishWall.tsx';
 
 const ticker = ['habits', 'focus', 'spending', 'quick lists', 'mood', 'free forever basics', 'works offline-ish', 'no ads', 'your data stays yours', 'built for real days'];
 const year = new Date().getFullYear();
@@ -30,7 +31,8 @@ const year = new Date().getFullYear();
     <a href="#join" aria-label="Night"><span>Night</span></a>
   </nav>
 
-  <main id="top">
+  <main id="main">
+    <span id="top"></span>
     <!-- DAWN -->
     <section class="hero" data-nav id="hero">
       <div class="wrap hero__inner">
@@ -71,7 +73,7 @@ const year = new Date().getFullYear();
             <li>Gentle nudges, never nagging</li>
           </ul>
         </div>
-        <div class="chapter__stage"><Habits client:idle demo /></div>
+        <div class="chapter__stage"><Habits client:visible={{ rootMargin: '600px' }} demo /></div>
       </div>
     </section>
 
@@ -88,7 +90,7 @@ const year = new Date().getFullYear();
             <li>Quiet by default</li>
           </ul>
         </div>
-        <div class="chapter__stage"><Focus client:idle /></div>
+        <div class="chapter__stage"><Focus client:visible={{ rootMargin: '600px' }} /></div>
       </div>
     </section>
 
@@ -105,7 +107,7 @@ const year = new Date().getFullYear();
             <li>Your numbers are never sold</li>
           </ul>
         </div>
-        <div class="chapter__stage"><Money client:idle demo /></div>
+        <div class="chapter__stage"><Money client:visible={{ rootMargin: '600px' }} demo /></div>
       </div>
     </section>
 
@@ -122,7 +124,7 @@ const year = new Date().getFullYear();
             <li>Stays private on your device</li>
           </ul>
         </div>
-        <div class="chapter__stage"><Notes client:idle demo /></div>
+        <div class="chapter__stage"><Notes client:visible={{ rootMargin: '600px' }} demo /></div>
       </div>
     </section>
 
@@ -134,7 +136,7 @@ const year = new Date().getFullYear();
           <h2 class="display" data-split>End the day kindly.</h2>
           <p class="lead" data-reveal>One tap to say how today felt. Over weeks it turns into a pattern you can learn from, without any pressure to be happy.</p>
         </div>
-        <div class="chapter__stage"><Mood client:idle demo /></div>
+        <div class="chapter__stage"><Mood client:visible={{ rootMargin: '600px' }} demo /></div>
       </div>
     </section>
 
@@ -142,15 +144,15 @@ const year = new Date().getFullYear();
     <section class="bento-wrap" aria-labelledby="bento-h">
       <div class="wrap">
         <div class="bento-head">
-          <span class="eyebrow">What’s coming</span>
+          <span class="eyebrow">What’s live, what’s next</span>
           <h2 id="bento-h" class="display" data-split>Everyday tools, one calm place.</h2>
         </div>
         <div class="bento" data-stagger>
-          <article class="glass tile tile--wide spot"><span class="tag tag--live">Opening first</span><div><div class="tile__icon">🌱</div><h3>Habits &amp; rituals</h3><p>Streaks that forgive, rings that close, reminders that are actually kind.</p></div></article>
-          <article class="glass tile spot"><span class="tag tag--live">Opening first</span><div><div class="tile__icon">⏱️</div><h3>Focus timer</h3><p>Deep-work blocks and real breaks.</p></div></article>
-          <article class="glass tile spot"><span class="tag">Soon</span><div><div class="tile__icon">🧾</div><h3>Money diary</h3><p>Spending, bills and goals in plain colours.</p></div></article>
-          <article class="glass tile tile--wide spot"><span class="tag">Soon</span><div><div class="tile__icon">🗒️</div><h3>Notes &amp; lists</h3><p>Fast capture, shared lists for the household, nothing to set up.</p></div></article>
-          <article class="glass tile spot"><span class="tag">Soon</span><div><div class="tile__icon">🌦️</div><h3>Day at a glance</h3><p>Weather, plans and prayers or reminders on one screen.</p></div></article>
+          <article class="glass tile tile--wide spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">🌱</div><h3>Habits &amp; rituals</h3><p>Streaks that forgive, rings that close, reminders that are actually kind.</p></div></article>
+          <article class="glass tile spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">⏱️</div><h3>Focus timer</h3><p>Deep-work blocks and real breaks.</p></div></article>
+          <article class="glass tile spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">🧾</div><h3>Money diary</h3><p>Spending, bills and goals in plain colours.</p></div></article>
+          <article class="glass tile tile--wide spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">🗒️</div><h3>Notes &amp; lists</h3><p>Fast capture, shared lists for the household, nothing to set up.</p></div></article>
+          <article class="glass tile spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">🌦️</div><h3>Day at a glance</h3><p>Live weather, air, sunrise and a plan that fits, on <a href="/today">My day</a>.</p></div></article>
           <article class="glass tile spot"><span class="tag">Later</span><div><div class="tile__icon">🤝</div><h3>Shared days</h3><p>Plan with family, friends or flatmates.</p></div></article>
           <article class="glass tile spot"><span class="tag">Later</span><div><div class="tile__icon">📴</div><h3>Offline-first</h3><p>Built for patchy data and low-end phones.</p></div></article>
         </div>
@@ -170,6 +172,8 @@ const year = new Date().getFullYear();
         </div>
       </div>
     </section>
+
+    <section class="wrap wall-wrap"><WishWall client:visible={{ rootMargin: '500px' }} /></section>
 
     <!-- NIGHT / JOIN -->
     <section class="join" id="join" data-nav>
@@ -196,10 +200,12 @@ const year = new Date().getFullYear();
         <div class="foot__about">
           <a class="brand" href="/"><span class="brand__dot"></span>day2day<small>.fun</small></a>
           <p>Small tools for ordinary days. Made with care, hosted lightly, free to start.</p>
+          <p class="socials"><a href="https://instagram.com/day2dayfun" target="_blank" rel="noopener noreferrer me">Instagram</a> · <a href="https://x.com/day2dayfun" target="_blank" rel="noopener noreferrer me">X</a> · <a href="https://tiktok.com/@day2dayfun" target="_blank" rel="noopener noreferrer me">TikTok</a> <small>@day2dayfun</small></p>
         </div>
         <div><h4>Toolkit</h4><ul><li><a href="#rituals">Habits</a></li><li><a href="#focus">Focus</a></li><li><a href="#money">Money</a></li><li><a href="#notes">Lists</a></li><li><a href="#mood">Mood</a></li></ul></div>
         <div><h4>Account</h4><ul><li><a href="#join">Sign up</a></li><li><a href="/login">Log in</a></li><li><a href="/login?forgot=1">Reset password</a></li></ul></div>
-        <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li></ul></div>
+        <div><h4>Learn</h4><ul><li><a href="/about">About</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/faq">FAQ</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/contact">Contact</a></li></ul></div>
+        <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/cookies">Cookies</a></li><li><a href="/accessibility">Accessibility</a></li></ul></div>
       </div>
       <svg class="wordmark" viewBox="0 0 1000 345" role="presentation" aria-hidden="true" focusable="false">
         <defs><linearGradient id="wmFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34" /><stop offset=".8" stop-color="#fff" stop-opacity="0" /></linearGradient></defs>

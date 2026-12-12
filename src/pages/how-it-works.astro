@@ -1,0 +1,18 @@
+---
+import Info from '../layouts/Info.astro';
+const steps = [
+  ['Open the page', 'The sky above you shows your real local time. Scroll and watch a whole day pass.'],
+  ['Add what matters', 'Type a sentence into Smart Add, like “walk 20 minutes and spent 12 on lunch”, and it files each part in the right tool.'],
+  ['Open My day', 'Share an approximate or precise location and day2day reads weather, air quality and daylight to suggest a plan that fits.'],
+  ['Talk to Dayo', 'Tell Dayo a goal. It asks a few questions, then gives a short analysis and a small first step.'],
+  ['Sign in to sync', 'Create a free account and your habits, lists, money and mood follow you across devices.'],
+];
+const howto = { '@context': 'https://schema.org', '@type': 'HowTo', name: 'How to use day2day', step: steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text })) };
+---
+<Info title="How day2day works · habits, focus and a day that fits you" description="See how day2day works in five steps: Smart Add, My day with live weather and air quality, Dayo the AI genie, and free sync across devices." h1="How it works" schema={[howto]}>
+  <ol class="steps-doc">
+    {steps.map(([t, d]) => <li><h2>{t}</h2><p>{d}</p></li>)}
+  </ol>
+  <h2>What happens to your data</h2>
+  <p>Your tools work on your device first. Signing in adds private sync. The AI features run on our server and only for signed-in members; they receive a rounded summary like city and weather, never your coordinates.</p>
+</Info>

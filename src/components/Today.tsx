@@ -92,8 +92,9 @@ export default function Today() {
 
   // Dayo reads this so his advice can mention the weather.
   useEffect(() => {
+    (window as unknown as { __d2dPlace?: string }).__d2dPlace = place ? placeLabel(place) : undefined;
     if (wx) (window as unknown as { __d2dWx?: unknown }).__d2dWx = { label: describe(wx.now.code).label, temp: wx.now.temp, rain: Math.max(...wx.hours.slice(0, 4).map((h) => h.rain)) };
-  }, [wx]);
+  }, [wx, place]);
 
   const advice = useMemo(() => (wx && slot ? adviceFor(slot, wx, near, tasks) : []), [wx, slot, near, tasks]);
 

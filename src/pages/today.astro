@@ -7,8 +7,10 @@ import Focus from '../components/Focus.tsx';
 import Money from '../components/Money.tsx';
 import Notes from '../components/Notes.tsx';
 import Mood from '../components/Mood.tsx';
+import Recap from '../components/Recap.tsx';
+import Reminders from '../components/Reminders.tsx';
 ---
-<Base title="My day · day2day" description="Your day, tuned to where you are: live weather, air, sun and nearby places, with a planner that fits real conditions." sky={0.36}>
+<Base title="My day · day2day" description="Your day, tuned to where you are: live weather, air, sun and nearby places, with a planner that fits real conditions." sky={0.36} noindex>
   <canvas id="wx" aria-hidden="true"></canvas>
   <div id="wx-veil" aria-hidden="true"></div>
   <main class="app">
@@ -23,6 +25,8 @@ import Mood from '../components/Mood.tsx';
           <Money client:idle />
           <Notes client:idle />
           <Mood client:idle />
+          <Recap client:idle />
+          <Reminders client:idle />
         </div>
       </section>
       <p class="hint app__foot">Weather by <a href="https://open-meteo.com" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Places © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors · <a href="/privacy">Privacy</a></p>

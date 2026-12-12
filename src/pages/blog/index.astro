@@ -1,0 +1,9 @@
+---
+import Info from '../../layouts/Info.astro';
+import { POSTS } from '../../lib/site';
+---
+<Info title="day2day blog · habits, focus and planning your day" description="Practical guides on daily routines, planning around the weather and using AI to think through your goals." h1="Blog">
+  <ul class="posts">
+    {[...POSTS].sort((a, b) => b.date.localeCompare(a.date)).map((p) => <li><a href={`/blog/${p.slug}`}><h2>{p.title}</h2></a><p>{p.description}</p><small>{p.date} · {p.read}</small></li>)}
+  </ul>
+</Info>

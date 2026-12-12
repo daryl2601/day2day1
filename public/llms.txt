@@ -1,0 +1,8 @@
+# day2day
+> day2day is a free web app for daily life: habits, focus timer, spending notes, lists and mood in one place, plus a My day planner tuned to local weather, air quality and daylight, and Dayo, an AI genie you can talk goals through.
+
+- [About](https://day2day.fun/about)
+- [How it works](https://day2day.fun/how-it-works)
+- [FAQ](https://day2day.fun/faq)
+- [Pricing](https://day2day.fun/pricing): free
+- [Blog](https://day2day.fun/blog)

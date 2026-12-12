@@ -2,22 +2,27 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import gsap from 'gsap';
 import { authToken } from '../lib/sync';
 import { today } from '../lib/persist';
-import { GREETING, WISHES, CARE, dailyWhisper, isDistress, localReply, cleanReply, partOfDay, type Reply, type WeatherHint } from '../lib/genie';
+import { CARE, dailyWhisper, isDistress, partOfDay, openingMessage, coachReply, type Msg, type ChatCtx, type WeatherHint } from '../lib/genie';
 
 const REST_KEY = 'd2dgenie-rest'; // hide for the rest of today
 const SEEN_KEY = 'd2dgenie-seen'; // last day the full intro played
+const CHAT_KEY = 'd2dgenie-chat'; // this visit's conversation (not synced, not kept after the tab closes)
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
 
 export default function Genie() {
   const [hidden, setHidden] = useState(true);
   const [open, setOpen] = useState(false);
-  const [stage, setStage] = useState<'ask' | 'think' | 'reply'>('ask');
-  const [reply, setReply] = useState<Reply | null>(null);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState('');
-  const [added, setAdded] = useState(false);
-  const [greet, setGreet] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [search, setSearch] = useState(true);
+  const [notice, setNotice] = useState('');
+  const [teaser, setTeaser] = useState(false);
   const [whisper, setWhisper] = useState('');
+  const [added, setAdded] = useState<Record<number, boolean>>({});
+  const log = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const sparks = useRef<HTMLDivElement>(null);
   const openRef = useRef(false);
@@ -62,7 +67,7 @@ export default function Genie() {
 
   const intro = useCallback(() => {
     const p = perch(), H = window.innerHeight;
-    flyPath({ x: -170, y: H * 0.22 }, p, H * 0.18, 5.2, () => { if (!openRef.current && get(SEEN_KEY) !== today()) { set(SEEN_KEY, today()); openGenie(); } });
+    flyPath({ x: -170, y: H * 0.22 }, p, H * 0.18, 5.2, () => { if (!openRef.current && get(SEEN_KEY) !== today()) { set(SEEN_KEY, today()); setTeaser(true); window.setTimeout(() => setTeaser(false), 9000); } });
   }, [flyPath]);
 
   const flyBy = useCallback(() => {
@@ -74,10 +79,14 @@ export default function Genie() {
 
   function openGenie() {
     if (flying.current) { tween.current?.kill(); flying.current = false; const p = perch(); gsap.to(wrap.current, { x: p.x, y: p.y, rotate: 0, duration: 0.7, ease: 'power2.out' }); }
-    const part = partOfDay();
-    setGreet(GREETING[part]);
+    setTeaser(false);
     setWhisper(dailyWhisper(today()));
-    setStage('ask'); setReply(null); setAdded(false); setText('');
+    setMsgs((cur) => {
+      if (cur.length) return cur;
+      try { const saved = JSON.parse(sessionStorage.getItem(CHAT_KEY) || '[]') as Msg[]; if (saved.length) return saved; } catch {}
+      return [openingMessage(partOfDay())];
+    });
+    authToken().then((t) => setSignedIn(!!t));
     openRef.current = true; setOpen(true);
   }
   const closeGenie = () => { openRef.current = false; setOpen(false); };
@@ -101,42 +110,79 @@ export default function Genie() {
     return () => { clearTimeout(t); clearInterval(every); window.removeEventListener('resize', onResize); window.removeEventListener('keydown', onKey); tween.current?.kill(); };
   }, []);
 
-  /* ---- wishes ---- */
-  const wish = async (raw: string) => {
-    const w = raw.trim().slice(0, 200);
-    if (!w) return;
-    setStage('think'); setAdded(false);
-    if (isDistress(w)) { setReply(CARE); setStage('reply'); return; }
-    const wx = (window as unknown as { __d2dWx?: WeatherHint }).__d2dWx ?? null;
-    let out: Reply | null = null;
+  /* ---- conversation ---- */
+  useEffect(() => {
+    log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' });
+    if (msgs.length) { try { sessionStorage.setItem(CHAT_KEY, JSON.stringify(msgs.slice(-24))); } catch {} }
+  }, [msgs, busy, open]);
+
+  const readCtx = (): ChatCtx => {
+    const w = window as unknown as { __d2dWx?: WeatherHint; __d2dPlace?: string };
+    const rd = <T,>(k: string, d: T): T => { try { const r = localStorage.getItem(k); return r ? (JSON.parse(r) as T) : d; } catch { return d; } };
+    const habits = rd<{ done?: Record<string, boolean> }>('d2d-habits-v2', {});
+    const now = new Date();
+    return {
+      localTime: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+      part: partOfDay(),
+      place: w.__d2dPlace,
+      weather: w.__d2dWx ? `${w.__d2dWx.label}, ${w.__d2dWx.temp}C, rain chance ${w.__d2dWx.rain}%` : undefined,
+      openTasks: rd<{ text: string; done: boolean }[]>('d2d-todos-v1', []).filter((t) => !t.done).map((t) => t.text).slice(0, 6),
+      habitsLeft: ['water', 'move', 'read', 'call'].filter((h) => !habits.done?.[h]),
+    };
+  };
+
+  const send = async (raw: string) => {
+    const t = raw.trim().slice(0, 600);
+    if (!t || busy) return;
+    setText(''); setNotice('');
+    const next: Msg[] = [...msgs.map((m) => ({ ...m, quick: undefined })), { role: 'user', text: t }];
+    setMsgs(next); setBusy(true);
+    if (isDistress(t)) { await new Promise((r) => setTimeout(r, 500)); setMsgs([...next, { role: 'dayo', text: `${CARE.line}\n\n${CARE.step}`, care: true }]); setBusy(false); return; }
+
+    const ctx = readCtx();
+    let got: Msg | null = null;
     try {
       const token = await authToken();
+      setSignedIn(!!token);
       if (token) {
-        const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 4500);
-        const res = await fetch('/api/wish', {
+        const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 28000);
+        const res = await fetch('/api/chat', {
           method: 'POST', signal: ctl.signal,
           headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-          body: JSON.stringify({ wish: w, part: partOfDay(), weather: wx ? `${wx.label}, ${wx.temp}C, rain ${wx.rain}%` : '' }),
+          body: JSON.stringify({ messages: next.map((m) => ({ role: m.role === 'user' ? 'user' : 'model', text: m.text })), ctx, search }),
         });
         clearTimeout(timer);
-        if (res.ok) out = cleanReply(await res.json());
+        if (res.ok) {
+          const j = await res.json();
+          if (j.care) got = { role: 'dayo', text: `${CARE.line}\n\n${CARE.step}`, care: true };
+          else if (typeof j.reply === 'string' && j.reply) got = { role: 'dayo', text: j.reply.slice(0, 1400), quick: Array.isArray(j.quick) ? j.quick.slice(0, 3).map(String) : [], task: j.task || undefined, sources: Array.isArray(j.sources) ? j.sources.filter((x: { url?: string }) => /^https:\/\//.test(x?.url ?? '')).slice(0, 4) : [], searched: !!j.searched };
+        } else setNotice(res.status === 401 ? 'Your session expired, so this answer is from on-device Dayo. Sign in again for the full AI.' : 'The AI is resting for a moment, so this answer is from on-device Dayo.');
       }
-    } catch { /* the on-device Dayo answers instead */ }
-    await new Promise((r) => setTimeout(r, 650));
-    setReply(out ?? localReply(w, wx));
-    setStage('reply');
+    } catch { setNotice('Could not reach the AI, so this answer is from on-device Dayo.'); }
+
+    if (!got) {
+      await new Promise((r) => setTimeout(r, 600));
+      const c = coachReply(next, { weather: ctx.weather });
+      got = { role: 'dayo', text: c.text, quick: c.quick, task: c.task };
+    }
+    setMsgs([...next, got]);
+    setBusy(false);
   };
-  const submit = (e: FormEvent) => { e.preventDefault(); wish(text); };
-  const addStep = () => { if (!reply) return; window.dispatchEvent(new CustomEvent('d2d:intent', { detail: { kind: 'task', text: reply.step.slice(0, 70) } })); setAdded(true); };
+
+  const addTask = (i: number, task: string) => { window.dispatchEvent(new CustomEvent('d2d:intent', { detail: { kind: 'task', text: task.slice(0, 70) } })); setAdded((a) => ({ ...a, [i]: true })); };
+  const restart = () => { setMsgs([openingMessage(partOfDay())]); setAdded({}); setNotice(''); try { sessionStorage.removeItem(CHAT_KEY); } catch {} };
   const rest = () => { set(REST_KEY, today()); closeGenie(); gsap.to(wrap.current, { x: window.innerWidth + 200, y: -100, duration: 1.4, ease: 'power2.in', onComplete: () => setHidden(true) }); };
+  const submit = (e: FormEvent) => { e.preventDefault(); send(text); };
 
   if (hidden) return null;
+  const lastIdx = msgs.length - 1;
 
   return (
     <>
       <div className="genie__sparks" ref={sparks} aria-hidden="true" />
       <div className="genie" ref={wrap}>
-        <button className="genie__btn" onClick={() => (open ? closeGenie() : openGenie())} aria-label="Dayo, your daily wish spirit. Open to make a wish." aria-expanded={open}>
+        {teaser && !open && <button className="genie__teaser" onClick={openGenie}>Hi, I’m Dayo. Want to talk something through?</button>}
+        <button className="genie__btn" onClick={() => (open ? closeGenie() : openGenie())} aria-label="Dayo, your friendly thinking partner. Open to chat." aria-expanded={open}>
           <svg className="genie__svg" viewBox="0 0 120 170" width="104" height="147" aria-hidden="true">
             <defs>
               <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffd9a0" /><stop offset=".55" stopColor="#ff8fb3" /><stop offset="1" stopColor="#7d6bff" stopOpacity=".55" /></linearGradient>
@@ -158,32 +204,40 @@ export default function Genie() {
       </div>
 
       {open && (
-        <div className="genie__bubble" role="dialog" aria-label="Dayo" aria-live="polite">
-          <button className="genie__x" onClick={closeGenie} aria-label="Close">×</button>
-          {stage === 'ask' && (
-            <>
-              <p className="genie__hi">{greet}</p>
-              <p className="genie__whisper"><span>Today’s whisper</span>{whisper}</p>
-              <div className="genie__chips">{WISHES.map((w) => <button key={w.id} className="chip" onClick={() => wish(w.text)}>{w.label}</button>)}</div>
-              <form onSubmit={submit} className="genie__form">
-                <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Or type your own wish…" maxLength={200} aria-label="Your wish" autoFocus />
-                <button className="btn" type="submit">Wish</button>
-              </form>
-              <button className="linkbtn" onClick={rest}>Let Dayo rest for today</button>
-            </>
-          )}
-          {stage === 'think' && <p className="genie__think" role="status">Dayo is thinking<span>.</span><span>.</span><span>.</span></p>}
-          {stage === 'reply' && reply && (
-            <>
-              <p className={`genie__line${reply.care ? ' is-care' : ''}`}>{reply.line}</p>
-              <p className="genie__step"><b>{reply.care ? 'Please' : 'Tiny step'}</b>{reply.step}</p>
-              <div className="genie__row">
-                {!reply.care && <button className="btn" onClick={addStep} disabled={added}>{added ? 'Added ✓' : '+ Add to my list'}</button>}
-                <button className="btn btn--ghost" onClick={() => { setStage('ask'); setReply(null); setText(''); }}>Another wish</button>
+        <section className="gchat" role="dialog" aria-label="Chat with Dayo">
+          <header className="gchat__head">
+            <div><b>Dayo</b><small>{signedIn ? 'Thinking partner · AI on' : 'On-device mode'}</small></div>
+            <div className="gchat__tools">
+              <button onClick={restart} aria-label="Start a new chat" title="New chat">↺</button>
+              <button onClick={closeGenie} aria-label="Close chat">×</button>
+            </div>
+          </header>
+          <div className="gchat__log" ref={log} aria-live="polite">
+            {msgs.length <= 1 && <p className="gchat__whisper"><span>Today’s whisper</span>{whisper}</p>}
+            {msgs.map((m, i) => (
+              <div key={i} className={`gmsg gmsg--${m.role}${m.care ? ' is-care' : ''}`}>
+                <p>{m.text}</p>
+                {m.task && m.role === 'dayo' && <button className="chip" onClick={() => addTask(i, m.task!)} disabled={!!added[i]}>{added[i] ? 'Added ✓' : `+ Add to list: ${m.task.slice(0, 40)}${m.task.length > 40 ? '…' : ''}`}</button>}
+                {m.sources && m.sources.length > 0 && (
+                  <small className="gmsg__src">{m.searched ? 'Checked online · ' : ''}{m.sources.map((x, k) => <a key={k} href={x.url} target="_blank" rel="noopener noreferrer">{x.title}</a>)}</small>
+                )}
               </div>
-            </>
-          )}
-        </div>
+            ))}
+            {busy && <div className="gmsg gmsg--dayo"><p className="genie__think" role="status">Dayo is thinking<span>.</span><span>.</span><span>.</span></p></div>}
+            {!busy && msgs[lastIdx]?.role === 'dayo' && msgs[lastIdx].quick && msgs[lastIdx].quick!.length > 0 && !msgs[lastIdx].care && (
+              <div className="gchat__quick">{msgs[lastIdx].quick!.map((q, k) => <button key={k} className="chip" onClick={() => (/sign me in/i.test(q) ? (window.location.href = '/login') : send(q))}>{q}</button>)}</div>
+            )}
+            {notice && <p className="hint">{notice}</p>}
+          </div>
+          <form onSubmit={submit} className="gchat__form">
+            <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Tell Dayo what’s on your mind…" maxLength={600} aria-label="Message to Dayo" autoFocus />
+            <button className="btn" type="submit" disabled={busy || !text.trim()}>Send</button>
+          </form>
+          <footer className="gchat__foot">
+            {signedIn ? <label><input type="checkbox" checked={search} onChange={(e) => setSearch(e.target.checked)} /> Check what’s current online</label> : <span><a href="/login">Sign in</a> for the full AI that thinks with you and checks what’s trending.</span>}
+            <button className="linkbtn" onClick={rest}>Rest for today</button>
+          </footer>
+        </section>
       )}
     </>
   );

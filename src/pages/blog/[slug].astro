@@ -1,0 +1,11 @@
+---
+import Info from '../../layouts/Info.astro';
+import { POSTS } from '../../lib/site';
+export function getStaticPaths() { return POSTS.map((p) => ({ params: { slug: p.slug }, props: { p } })); }
+const { p } = Astro.props;
+const schema = { '@context': 'https://schema.org', '@type': 'Article', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.date, author: { '@type': 'Organization', name: 'day2day' }, publisher: { '@type': 'Organization', name: 'day2day' }, mainEntityOfPage: `https://day2day.fun/blog/${p.slug}` };
+---
+<Info title={`${p.title} · day2day`} description={p.description} h1={p.title} crumbs={[['Blog', '/blog']]} schema={[schema]} ogType="article">
+  <p><small>{p.date} · {p.read} read</small></p>
+  {p.body.map((l) => l.startsWith('## ') ? <h2>{l.slice(3)}</h2> : <p>{l}</p>)}
+</Info>

@@ -1,0 +1,14 @@
+---
+import Info from '../layouts/Info.astro';
+import { CONTACT } from '../lib/site';
+---
+<Info title="Accessibility statement · day2day" description="How day2day supports keyboard users, screen readers, reduced motion and mobile use, and how to report a problem." h1="Accessibility">
+  <p>We want day2day to work for everyone. We aim for WCAG 2.2 AA.</p>
+  <ul>
+    <li>Full keyboard use, with a skip-to-content link and visible focus.</li>
+    <li>Reduced-motion preference respected: animations calm down or stop.</li>
+    <li>Large touch targets on phones.</li>
+    <li>Readable fonts and sensible contrast over the animated sky.</li>
+  </ul>
+  <p>Found a barrier? Email <a href={`mailto:${CONTACT}`}>{CONTACT}</a> and we will fix it.</p>
+</Info>

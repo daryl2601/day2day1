@@ -17,3 +17,20 @@ create policy "own row read"   on public.user_state for select using (auth.uid()
 create policy "own row insert" on public.user_state for insert with check (auth.uid() = user_id);
 create policy "own row update" on public.user_state for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own row delete" on public.user_state for delete using (auth.uid() = user_id);
+
+-- ============ Wish wall (run this block too; safe to re-run) ============
+create table if not exists public.wishes (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  text text not null check (char_length(text) between 6 and 140),
+  approved boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.wishes enable row level security;
+drop policy if exists "wishes public read approved" on public.wishes;
+drop policy if exists "wishes own insert" on public.wishes;
+drop policy if exists "wishes own read" on public.wishes;
+create policy "wishes public read approved" on public.wishes for select using (approved = true);
+create policy "wishes own read" on public.wishes for select using (auth.uid() = user_id);
+create policy "wishes own insert" on public.wishes for insert with check (auth.uid() = user_id and approved = false);
+-- To approve a wish: Table Editor > wishes > set approved to true.

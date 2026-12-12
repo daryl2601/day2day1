@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /login
+Disallow: /welcome
+Disallow: /reset-password
+Disallow: /today
+
+Sitemap: https://day2day.fun/sitemap.xml
