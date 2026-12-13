@@ -1,9 +1,16 @@
 ---
 import Info from '../../layouts/Info.astro';
-import { POSTS } from '../../lib/site';
+import { POSTS, cover } from '../../lib/site';
+const posts = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
+const [lead, ...rest] = posts;
 ---
-<Info title="day2day blog · habits, focus and planning your day" description="Practical guides on daily routines, planning around the weather and using AI to think through your goals." h1="Blog">
-  <ul class="posts">
-    {[...POSTS].sort((a, b) => b.date.localeCompare(a.date)).map((p) => <li><a href={`/blog/${p.slug}`}><h2>{p.title}</h2></a><p>{p.description}</p><small>{p.date} · {p.read}</small></li>)}
+<Info title="day2day blog · habits, focus and planning your day" description="Practical guides on daily routines, planning around the weather and using AI to think through your goals." h1="The day2day journal">
+  <p class="lead-doc">Short, practical reads on habits, focus, money and feeling better, and how to do it all in one free app.</p>
+  <a class="feature" href={`/blog/${lead.slug}`}>
+    <img src={cover(lead.slug)} alt="" width="1200" height="630" fetchpriority="high" />
+    <div><span>Latest · {lead.read} read</span><h2>{lead.title}</h2><p>{lead.description}</p></div>
+  </a>
+  <ul class="cards">
+    {rest.map((p) => <li><a href={`/blog/${p.slug}`}><img src={cover(p.slug)} alt="" loading="lazy" width="1200" height="630" /><span>{p.date} · {p.read} read</span><h3>{p.title}</h3><p>{p.description}</p></a></li>)}
   </ul>
 </Info>

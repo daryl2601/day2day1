@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import SantaChat from './SantaChat';
 
 const KEY = 'd2d-festive';
 const isSeason = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 3);
@@ -60,6 +61,7 @@ export default function Festive() {
           🎄 Happy holidays{name ? `, ${name}` : ''}! <span>{line}. Make a small kindness part of today.</span>
         </p>
       )}
+      {on && <SantaChat />}
       <button className="festive-tg" type="button" aria-pressed={on} onClick={() => setOn((v) => !v)} title="Toggle festive mode">
         <span aria-hidden="true">{on ? '🎄' : '❄️'}</span> Festive {on ? 'on' : 'off'}
       </button>

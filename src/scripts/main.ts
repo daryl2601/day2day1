@@ -352,3 +352,23 @@ try {
   const r = new URLSearchParams(location.search).get('ref');
   if (r && /^[a-z0-9]{4,12}$/i.test(r)) localStorage.setItem('d2d-ref', r);
 } catch {}
+
+/* 3D scene (landing page only, loaded lazily so it never blocks first paint) */
+const c3 = document.getElementById('scene3d') as HTMLCanvasElement | null;
+if (c3 && document.body.dataset.scene === '3d' && !document.documentElement.classList.contains('no-webgl')) {
+  const go = () => import('./scene3d').then((m) => m.createScene(c3, { reduced })).catch(() => {});
+  ('requestIdleCallback' in window ? (window as any).requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 600));
+}
+
+/* tactile 3D tilt on cards (fine pointers only) */
+if (matchMedia('(pointer: fine)').matches && !reduced) {
+  $$<HTMLElement>('.tile, .glass.wall, .recap').forEach((el) => {
+    el.style.transformStyle = 'preserve-3d';
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(900px) rotateY(${x * 9}deg) rotateX(${-y * 9}deg) translateZ(6px)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+}

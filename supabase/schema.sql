@@ -34,3 +34,17 @@ create policy "wishes public read approved" on public.wishes for select using (a
 create policy "wishes own read" on public.wishes for select using (auth.uid() = user_id);
 create policy "wishes own insert" on public.wishes for insert with check (auth.uid() = user_id and approved = false);
 -- To approve a wish: Table Editor > wishes > set approved to true.
+
+-- ============ Leads from the welcome popup (run this block too; safe to re-run) ============
+create table if not exists public.leads (
+  id bigint generated always as identity primary key,
+  email text not null unique check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$' and char_length(email) <= 160),
+  source text default 'welcome-popup',
+  ref text,
+  created_at timestamptz not null default now()
+);
+alter table public.leads enable row level security;
+drop policy if exists "leads anyone can add" on public.leads;
+create policy "leads anyone can add" on public.leads for insert to anon, authenticated with check (true);
+-- No select policy on purpose: visitors can add an email but nobody can read the list from the site.
+-- View and export leads in Supabase: Table Editor > leads > Export to CSV.

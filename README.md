@@ -133,3 +133,9 @@ An original character (SVG drawn in code, no images) who flies in once a day, pe
 
 ## v8 additions
 Weekly recap and share card, reminders (local, fire while the app is open), share buttons on blog posts, invite link (`?ref=`), wish wall (run the new block at the end of `supabase/schema.sql`; approve wishes in Table Editor by setting `approved` to true), 7 more blog posts in `src/lib/site.ts`.
+
+## v10: 3D + welcome popup
+`src/scripts/scene3d.ts` (three.js, lazy-loaded on the landing page only). `LeadPopup.tsx` collects emails into `public.leads` (run the new SQL block; export leads from Supabase Table Editor), then opens `/fresh-start`.
+
+## v11
+Mood orbs and skyline chart (Mood.tsx), redesigned header, Father Christmas (SantaArt/SantaChat, `/api/santa`, offline fallback in `src/lib/santa.ts`), blog covers (`public/blog/*.svg`), Article layout with takeaways, contents and reading bar. Blog post extras live in `EXTRA` in `src/lib/site.ts`.
