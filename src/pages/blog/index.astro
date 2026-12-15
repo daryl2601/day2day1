@@ -1,16 +1,17 @@
 ---
 import Info from '../../layouts/Info.astro';
-import { POSTS, cover } from '../../lib/site';
-const posts = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
-const [lead, ...rest] = posts;
+import { ALL, CATS, countByCat, catLabel, postCover } from '../../lib/posts';
+const [lead, ...rest] = ALL;
+const shown = CATS.filter((c) => countByCat(c.id) > 0);
 ---
-<Info title="day2day blog · habits, focus and planning your day" description="Practical guides on daily routines, planning around the weather and using AI to think through your goals." h1="The day2day journal">
-  <p class="lead-doc">Short, practical reads on habits, focus, money and feeling better, and how to do it all in one free app.</p>
+<Info title="day2day blog · lifestyle, entertainment and world news" description="Fresh, sourced reads on lifestyle, entertainment and trending world news, plus practical guides for planning your day." h1="The day2day journal">
+  <p class="lead-doc">New reads every day on lifestyle, entertainment and the news that matters, every source credited, plus practical guides for a calmer day.</p>
+  <nav class="catbar" aria-label="Sections"><a href="/blog" aria-current="page">All</a>{shown.map((c) => <a href={`/blog/category/${c.id}`}>{c.label}</a>)}</nav>
   <a class="feature" href={`/blog/${lead.slug}`}>
-    <img src={cover(lead.slug)} alt="" width="1200" height="630" fetchpriority="high" />
-    <div><span>Latest · {lead.read} read</span><h2>{lead.title}</h2><p>{lead.description}</p></div>
+    <img src={postCover(lead)} alt={lead.image?.alt ?? ''} width="1200" height="630" fetchpriority="high" />
+    <div><span>{catLabel(lead.category)} · {lead.read} read</span><h2>{lead.title}</h2><p>{lead.description}</p></div>
   </a>
   <ul class="cards">
-    {rest.map((p) => <li><a href={`/blog/${p.slug}`}><img src={cover(p.slug)} alt="" loading="lazy" width="1200" height="630" /><span>{p.date} · {p.read} read</span><h3>{p.title}</h3><p>{p.description}</p></a></li>)}
+    {rest.slice(0, 60).map((p) => <li><a href={`/blog/${p.slug}`}><img src={postCover(p)} alt={p.image?.alt ?? ''} loading="lazy" width="1200" height="630" /><span>{catLabel(p.category)} · {p.date} · {p.read}</span><h3>{p.title}</h3><p>{p.description}</p></a></li>)}
   </ul>
 </Info>

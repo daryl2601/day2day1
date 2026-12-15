@@ -48,3 +48,10 @@ drop policy if exists "leads anyone can add" on public.leads;
 create policy "leads anyone can add" on public.leads for insert to anon, authenticated with check (true);
 -- No select policy on purpose: visitors can add an email but nobody can read the list from the site.
 -- View and export leads in Supabase: Table Editor > leads > Export to CSV.
+
+-- ============ Leads: marketing consent columns (run this too; safe to re-run) ============
+alter table public.leads add column if not exists consent boolean not null default false;
+alter table public.leads add column if not exists consent_at timestamptz;
+drop policy if exists "leads anyone can add" on public.leads;
+create policy "leads anyone can add" on public.leads for insert to anon, authenticated with check (consent = true);
+-- Export for marketing: Table Editor > leads > Export to CSV. Only email people where consent = true.

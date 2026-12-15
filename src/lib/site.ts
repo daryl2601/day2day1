@@ -4,7 +4,7 @@ export const CONTACT = (import.meta.env.PUBLIC_CONTACT_EMAIL as string) || 'hell
 export const FAQ: { q: string; a: string }[] = [
   { q: 'What is day2day?', a: 'day2day is a free daily-life web app. It brings habits, focus timer, spending, quick lists and mood into one calm place, and tunes your day to the weather, air quality and sunlight where you are.' },
   { q: 'Is day2day really free?', a: 'Yes. Every tool, the live day simulator and Dayo, the AI companion, are free. There are no ads and no paid tier.' },
-  { q: 'Who is Dayo?', a: 'Dayo is the friendly genie who drifts across the page. Open Dayo to talk through a goal, get a short analysis and a small first step. Dayo is powered by Google Gemini through our server and only answers signed-in members.' },
+  { q: 'Who is Dayo?', a: 'Dayo is the friendly genie who drifts across the page. Open Dayo to talk through a goal, get a short analysis and a small first step. Dayo is built on real people’s ideas, innovations and insight into how humans think and feel, so the advice is practical and kind. Full conversations are for signed-in members.' },
   { q: 'Do you need my exact location?', a: 'No. day2day starts with an approximate city. If you choose to share precise location, it is rounded to about 100 metres and stays on your device. The AI only ever sees a rounded summary such as city and weather, never coordinates.' },
   { q: 'Where is my data stored?', a: 'On your device first. When you sign in, your habits, lists, spending and mood sync to your private account so they follow you between devices. Only you can read your row.' },
   { q: 'Does it work on my phone?', a: 'Yes. day2day is built mobile-first and runs in any modern browser. Add it to your home screen for an app-like feel.' },
@@ -12,7 +12,10 @@ export const FAQ: { q: string; a: string }[] = [
   { q: 'How do I delete my account?', a: 'Contact us from the Contact page and we will delete your account and synced data. Local data can be cleared by clearing your browser site data.' },
 ];
 
-export interface Post { slug: string; title: string; description: string; date: string; read: string; body: string[]; }
+export type Cat = 'guides' | 'lifestyle' | 'entertainment' | 'world-news';
+export interface Source { title: string; url: string; outlet?: string }
+export interface PostImage { src: string; alt: string; credit: string; creditUrl: string; license?: string }
+export interface Post { slug: string; title: string; description: string; date: string; read: string; body: string[]; category?: Cat; takeaways?: string[]; sources?: Source[]; image?: PostImage | null; auto?: boolean; }
 
 export const POSTS: Post[] = [
   {

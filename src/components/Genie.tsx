@@ -156,7 +156,7 @@ export default function Genie() {
           const j = await res.json();
           if (j.care) got = { role: 'dayo', text: `${CARE.line}\n\n${CARE.step}`, care: true };
           else if (typeof j.reply === 'string' && j.reply) got = { role: 'dayo', text: j.reply.slice(0, 1400), quick: Array.isArray(j.quick) ? j.quick.slice(0, 3).map(String) : [], task: j.task || undefined, sources: Array.isArray(j.sources) ? j.sources.filter((x: { url?: string }) => /^https:\/\//.test(x?.url ?? '')).slice(0, 4) : [], searched: !!j.searched };
-        } else setNotice(res.status === 401 ? 'Your session expired, so this answer is from on-device Dayo. Sign in again for the full AI.' : 'The AI is resting for a moment, so this answer is from on-device Dayo.');
+        } else setNotice(res.status === 401 ? 'Your session expired, so this answer is from on-device Dayo. Sign in again for the full conversation.' : 'The AI is resting for a moment, so this answer is from on-device Dayo.');
       }
     } catch { setNotice('Could not reach the AI, so this answer is from on-device Dayo.'); }
 
@@ -206,7 +206,7 @@ export default function Genie() {
       {open && (
         <section className="gchat" role="dialog" aria-label="Chat with Dayo">
           <header className="gchat__head">
-            <div><b>Dayo</b><small>{signedIn ? 'Thinking partner · AI on' : 'On-device mode'}</small></div>
+            <div><b>Dayo</b><small>{signedIn ? 'Your thinking partner' : 'On-device mode'}</small></div>
             <div className="gchat__tools">
               <button onClick={restart} aria-label="Start a new chat" title="New chat">↺</button>
               <button onClick={closeGenie} aria-label="Close chat">×</button>

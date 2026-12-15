@@ -1,7 +1,7 @@
 ---
 import Article from '../../layouts/Article.astro';
-import { POSTS } from '../../lib/site';
-export function getStaticPaths() { return POSTS.map((p) => ({ params: { slug: p.slug }, props: { p } })); }
+import { ALL } from '../../lib/posts';
+export function getStaticPaths() { return ALL.map((p) => ({ params: { slug: p.slug }, props: { p } })); }
 const { p } = Astro.props;
 ---
 <Article p={p} />

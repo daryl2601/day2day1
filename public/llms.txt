@@ -5,4 +5,5 @@
 - [How it works](https://day2day.fun/how-it-works)
 - [FAQ](https://day2day.fun/faq)
 - [Pricing](https://day2day.fun/pricing): free
+- [Free tools](https://day2day.fun/tools): habit tracker, Pomodoro timer, invoice generator, WhatsApp link maker, daily word game, trivia, wheel, savings, split-bill and data calculators
 - [Blog](https://day2day.fun/blog)

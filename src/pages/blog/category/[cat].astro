@@ -1,0 +1,15 @@
+---
+import Info from '../../../layouts/Info.astro';
+import { ALL, CATS, countByCat, catLabel, postCover } from '../../../lib/posts';
+export function getStaticPaths() { return CATS.map((c) => ({ params: { cat: c.id }, props: { c } })); }
+const { c } = Astro.props;
+const posts = ALL.filter((p) => p.category === c.id);
+const shown = CATS.filter((x) => countByCat(x.id) > 0);
+---
+<Info title={`${c.label} · day2day blog`} description={c.blurb} h1={c.label} noindex={posts.length === 0}>
+  <p class="lead-doc">{c.blurb}</p>
+  <nav class="catbar" aria-label="Sections"><a href="/blog">All</a>{shown.map((x) => <a href={`/blog/category/${x.id}`} aria-current={x.id === c.id ? 'page' : undefined}>{x.label}</a>)}</nav>
+  {posts.length === 0 ? <p>Fresh posts land here every day. Check back soon, or <a href="/blog">browse all reads</a>.</p> : (
+    <ul class="cards">{posts.map((p) => <li><a href={`/blog/${p.slug}`}><img src={postCover(p)} alt={p.image?.alt ?? ''} loading="lazy" width="1200" height="630" /><span>{p.date} · {p.read} read</span><h3>{p.title}</h3><p>{p.description}</p></a></li>)}</ul>
+  )}
+</Info>

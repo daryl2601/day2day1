@@ -16,6 +16,7 @@ export default function AuthCard({ initial = 'signup' as Mode }: { initial?: Mod
   const [session, setSession] = useState<Session | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [trap, setTrap] = useState('');
+  const [news, setNews] = useState(true);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('forgot') === '1') setMode('forgot');
@@ -61,6 +62,10 @@ export default function AuthCard({ initial = 'signup' as Mode }: { initial?: Mod
           options: { emailRedirectTo: `${siteOrigin()}/welcome`, data: { ref: (() => { try { return localStorage.getItem('d2d-ref') || undefined; } catch { return undefined; } })() } },
         });
         if (error) throw error;
+        if (news) {
+          // marketing opt-in: saved as a lead (best effort, never blocks signup)
+          fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: mail, consent: true, source: 'signup', ref: (() => { try { return localStorage.getItem('d2d-ref') || ''; } catch { return ''; } })() }) }).catch(() => {});
+        }
         if (data.user && data.user.identities?.length === 0) {
           setMsg({ kind: 'warn', text: 'That email already has an account. Log in, or reset your password.' });
         } else if (data.session) {
@@ -124,7 +129,11 @@ export default function AuthCard({ initial = 'signup' as Mode }: { initial?: Mod
             <b>{sentTo.email}</b>
             {sentTo.kind === 'confirm' ? '. Tap it to finish joining.' : ', a reset link is on its way.'}
           </p>
-          {msg && <div className={`notice notice--${msg.kind}`}>{msg.text}</div>}
+          {mode === 'signup' && (
+          <label className="lead__ok"><input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} /> Send me tips, new features and offers by email. Unsubscribe any time.</label>
+        )}
+
+        {msg && <div className={`notice notice--${msg.kind}`}>{msg.text}</div>}
           <button className="btn btn--ghost" onClick={resend} disabled={busy || cooldown > 0}>
             {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend email'}
           </button>

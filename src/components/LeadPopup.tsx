@@ -12,8 +12,17 @@ export default function LeadPopup() {
   const [ok, setOk] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [emailed, setEmailed] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const last = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    // retry an address that could not be saved earlier
+    try {
+      const pend = localStorage.getItem('d2d-lead-pending');
+      if (pend) fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: pend, consent: true, source: 'welcome-popup-retry' }) }).then((r) => r.ok && localStorage.removeItem('d2d-lead-pending')).catch(() => {});
+    } catch {}
+  }, []);
 
   useEffect(() => {
     try {
@@ -72,10 +81,18 @@ export default function LeadPopup() {
     if (!ok) return setErr('Please tick the box so we can email you.');
     setBusy(true);
     let ref: string | null = null; try { ref = localStorage.getItem('d2d-ref'); } catch {}
-    if (supabase) {
-      const { error } = await supabase.from('leads').insert({ email: mail, source: 'welcome-popup', ref });
-      if (error && !/duplicate|23505/i.test(error.message + (error.code ?? ''))) { setBusy(false); return setErr('Could not save that right now. Please try again.'); }
+    let saved = false;
+    try {
+      const r = await fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: mail, consent: true, source: 'welcome-popup', ref, website: String(f.get('website') || '') }) });
+      if (r.ok) { const j = await r.json(); saved = !!j.saved; setEmailed(!!j.emailed); }
+    } catch {}
+    if (!saved && supabase) {
+      // backup path: write straight to the database
+      const { error } = await supabase.from('leads').insert({ email: mail, source: 'welcome-popup', ref, consent: true, consent_at: new Date().toISOString() });
+      saved = !error || /duplicate|23505/i.test(error.message + (error.code ?? ''));
     }
+    // never lock a visitor out of the kit; keep the address to retry later
+    if (!saved) { try { localStorage.setItem('d2d-lead-pending', mail); } catch {} }
     try { localStorage.setItem(JOINED, '1'); localStorage.setItem('d2d-kit', '1'); localStorage.setItem('d2d-lead-email', mail); } catch {}
     setBusy(false); setDone(true);
   };
@@ -106,7 +123,7 @@ export default function LeadPopup() {
           <>
             <span className="eyebrow">You’re in ✨</span>
             <h2 id="lead-h" className="display">Your kit is <em>ready.</em></h2>
-            <p>Open it now, then create your free account so your streaks and plan follow you everywhere.</p>
+            <p>{emailed ? 'We also emailed you a copy. ' : ''}Open it now, then create your free account so your streaks and plan follow you everywhere.</p>
             <a className="btn" href="/fresh-start">Open my Fresh Start Kit <span className="arrow" aria-hidden="true">→</span></a>
             <a className="btn btn--ghost" href="/#join" onClick={close}>Create free account</a>
           </>

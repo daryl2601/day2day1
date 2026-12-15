@@ -253,7 +253,7 @@ export default function Today() {
                 ))}
               </ol>
               {plan.tips && plan.tips.length > 0 && <ul className="tips">{plan.tips.map((t, i) => <li key={i}>{t}</li>)}</ul>}
-              <p className="hint">{plan.source === 'ai' ? 'Written by Gemini from your conditions and list. Use your judgement.' : 'Rule-based, runs on your device.'}</p>
+              <p className="hint">{plan.source === 'ai' ? 'Planned by Dayo from your conditions and list. Use your judgement.' : 'Rule-based, runs on your device.'}</p>
             </div>
           )}
         </section>

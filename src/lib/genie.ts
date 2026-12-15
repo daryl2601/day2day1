@@ -157,10 +157,9 @@ export interface ChatCtx { localTime?: string; part: string; place?: string; wea
 
 export const STARTERS = ['I want to be successful', 'Help me focus today', 'I feel stuck', 'I want to earn more'];
 
-const festiveOn = () => typeof document !== 'undefined' && document.documentElement.classList.contains('festive');
 export const openingMessage = (part: Part): Msg => ({
   role: 'dayo',
-  text: `${festiveOn() ? 'Happy holidays! 🎄 ' : ''}${GREETING[part].split('.')[0].split('?')[0]}! I’m Dayo. Tell me what’s on your mind: a goal, a worry, or how today is going. I’ll listen first.`,
+  text: `${GREETING[part].split('.')[0].split('?')[0]}! I’m Dayo. Tell me what’s on your mind: a goal, a worry, or how today is going. I’ll listen first.`,
   quick: STARTERS.slice(0, 3),
 });
 

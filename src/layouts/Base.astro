@@ -1,7 +1,7 @@
 ---
 import Genie from '../components/Genie.tsx';
 import AccountMenu from '../components/AccountMenu.tsx';
-import Festive from '../components/Festive.tsx';
+import SeasonGreeting from '../components/SeasonGreeting.tsx';
 import LeadPopup from '../components/LeadPopup.tsx';
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/hanken-grotesk';
@@ -20,6 +20,7 @@ interface Props {
   /** JSON-LD objects for this page. */
   schema?: Record<string, unknown>[];
   ogType?: 'website' | 'article';
+  ogImage?: string;
   scene3d?: boolean;
 }
 const {
@@ -30,17 +31,20 @@ const {
   noindex = false,
   schema = [],
   ogType = 'website',
+  ogImage: ogImg,
   scene3d = false,
 } = Astro.props;
 const gsc = import.meta.env.PUBLIC_GSC_VERIFICATION;
+const adsense = import.meta.env.PUBLIC_ADSENSE_CLIENT;
 const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
-const ogImage = new URL('/og.png', Astro.site).toString();
+const ogImage = new URL(ogImg || '/og.png', Astro.site).toString();
 const siteSchema = [
   { '@context': 'https://schema.org', '@type': 'Organization', name: 'day2day', url: 'https://day2day.fun', logo: 'https://day2day.fun/icon-512.png', sameAs: ['https://instagram.com/day2dayfun', 'https://x.com/day2dayfun', 'https://tiktok.com/@day2dayfun'] },
   { '@context': 'https://schema.org', '@type': 'WebSite', name: 'day2day', url: 'https://day2day.fun', description },
 ];
 const links = [
   { href: '/how-it-works', label: 'How it works', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/>' },
+  { href: '/tools', label: 'Tools', icon: '<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2-2z"/>' },
   { href: '/blog', label: 'Blog', icon: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h6"/>' },
   { href: '/faq', label: 'FAQ', icon: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>' },
   { href: '/today', label: 'My day', icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>', keep: true },
@@ -72,6 +76,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
     {graph.map((g) => <script type="application/ld+json" set:html={JSON.stringify(g)} />)}
+    {adsense && /^ca-pub-\d+$/.test(adsense) && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense}`} crossorigin="anonymous"></script>}
     {cfToken && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })}></script>}
   </head>
   <body data-sky={sky} data-scene={scene3d ? '3d' : undefined}>
@@ -97,7 +102,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
     <slot />
 
-    {nav && <Festive client:load />}
+    {nav && <SeasonGreeting client:idle={{ timeout: 2500 }} />}
     {nav && Astro.url.pathname !== '/fresh-start/' && Astro.url.pathname !== '/fresh-start' && <LeadPopup client:idle={{ timeout: 2000 }} />}
     {nav && <Genie client:idle={{ timeout: 1500 }} />}
 

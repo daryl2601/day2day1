@@ -139,3 +139,17 @@ Weekly recap and share card, reminders (local, fire while the app is open), shar
 
 ## v11
 Mood orbs and skyline chart (Mood.tsx), redesigned header, Father Christmas (SantaArt/SantaChat, `/api/santa`, offline fallback in `src/lib/santa.ts`), blog covers (`public/blog/*.svg`), Article layout with takeaways, contents and reading bar. Blog post extras live in `EXTRA` in `src/lib/site.ts`.
+
+## v12
+`/api/lead` stores marketing leads (needs the leads SQL blocks; optional `RESEND_API_KEY` emails the kit, `CONTACT_FROM`, `SITE_URL`). Sign-up has an opt-in checkbox that also saves a lead. `/api/health` reveals nothing unless signed in. No AI vendor is named anywhere in the UI.
+
+## v13: Free tools hub
+Ten no-login tools at `/tools` (habit tracker, Pomodoro + ambient sound, invoice PDF, WhatsApp link, daily word, daily trivia, wheel + giveaway picker, savings goal NGN/USD/GBP/CAD, split bill, data estimator). Data stays in the browser (localStorage). Pin favourites to the homepage bar. Every tool page carries a 400+ word guide and FAQ.
+`/api/assist` powers the optional "Ask Dayo" helper (signed-in only, uses the same `GEMINI_API_KEY` Cloudflare secret, never exposed to the browser).
+Optional: set `PUBLIC_ADSENSE_CLIENT=ca-pub-XXXXXXXX` as a build variable only after AdSense approval, and add `public/ads.txt` with your publisher line.
+
+## v14: seasonal greetings + daily sourced blog
+- Festive toggle, snow and Father Christmas are gone. `SeasonGreeting` shows a designed card once per visit on real occasions (New Year, Valentine's, Ramadan, Eid, Easter, Workers' Day, Children's Day, Democracy Day, Independence Day, Christmas). Dates live in `src/lib/seasons.ts`; preview any with `/?greet=eidfitr`.
+- `scripts/generate-posts.mjs` + `.github/workflows/daily-posts.yml` write one lifestyle, one entertainment and one world-news post every day (06:00 UTC), grounded with Google Search, with credited sources and photos (Pexels if `PEXELS_API_KEY` is set, otherwise Wikimedia Commons free licences, otherwise a branded cover). Posts are saved as JSON in `src/data/auto/` and the commit triggers a Cloudflare rebuild.
+- Setup: GitHub repo → Settings → Secrets and variables → Actions → add `GEMINI_API_KEY` (and optionally `PEXELS_API_KEY`). Then Actions → "Daily blog posts" → Run workflow for the first batch. Also Settings → Actions → General → Workflow permissions → Read and write.
+- Add `POSTS_PER_CATEGORY` (1 to 3) as an env in the workflow to publish more per day.
