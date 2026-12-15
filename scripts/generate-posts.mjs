@@ -11,6 +11,8 @@ const GEMINI = process.env.GEMINI_BASE || 'https://generativelanguage.googleapis
 const COMMONS = process.env.COMMONS_API || 'https://commons.wikimedia.org/w/api.php';
 const PEXELS = process.env.PEXELS_BASE || 'https://api.pexels.com';
 const PEXELS_KEY = process.env.PEXELS_API_KEY;
+const PIXABAY = process.env.PIXABAY_BASE || 'https://pixabay.com';
+const PIXABAY_KEY = process.env.PIXABAY_API_KEY;
 const ROOT = process.env.POST_ROOT || process.cwd();
 const DATA = path.join(ROOT, 'src/data/auto');
 const IMG = path.join(ROOT, 'public/blog/auto');
@@ -47,15 +49,28 @@ async function existing() {
   return out;
 }
 
+// Tries each model in turn. A 429 (quota) or 404 (model not available on this key) moves on to the next one.
+const MODELS = [...new Set([MODEL, ...(process.env.GEMINI_FALLBACKS || 'gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.0-flash').split(',').map((m) => m.trim()).filter(Boolean)])];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let lastErr = '';
 async function gemini(system, user) {
-  const res = await fetch(`${GEMINI}/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.7, maxOutputTokens: 8000 } }),
-  });
-  if (!res.ok) throw new Error(`gemini ${res.status}`);
-  const d = await res.json();
-  const c = d.candidates?.[0];
-  return { text: (c?.content?.parts || []).map((p) => p.text || '').join(''), chunks: c?.groundingMetadata?.groundingChunks || [] };
+  const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.7, maxOutputTokens: 8000 } });
+  for (const model of MODELS) {
+    for (let wait = 0; wait < 2; wait++) {
+      const res = await fetch(`${GEMINI}/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY }, body });
+      if (res.ok) {
+        const d = await res.json(); const c = d.candidates?.[0];
+        return { text: (c?.content?.parts || []).map((p) => p.text || '').join(''), chunks: c?.groundingMetadata?.groundingChunks || [] };
+      }
+      const raw = await res.text().catch(() => '');
+      let msg = raw.slice(0, 300); try { msg = JSON.parse(raw).error?.message?.slice(0, 300) || msg; } catch {}
+      lastErr = `${model} -> ${res.status}: ${msg}`; console.warn('  ' + lastErr);
+      const delay = Number((raw.match(/retry in ([\d.]+)s/i) || raw.match(/"retryDelay":\s*"(\d+)s"/) || [])[1]);
+      if (res.status === 429 && wait === 0 && delay > 0 && delay <= 45) { await sleep((delay + 1) * 1000); continue; } // short per-minute limit: wait once
+      break;
+    }
+  }
+  throw new Error(`all models refused (${lastErr.slice(0, 160)})`);
 }
 
 async function timed(url, opt = {}, ms = 8000) {
@@ -108,6 +123,16 @@ async function pexels(q, slug, alt) {
   return { src: `/blog/auto/${slug}.jpg`, alt, credit: `Photo by ${p.photographer} on Pexels`, creditUrl: p.url, license: 'Pexels License' };
 }
 
+async function pixabay(q, slug, alt) {
+  if (!PIXABAY_KEY) return null;
+  const r = await timed(`${PIXABAY}/api/?key=${encodeURIComponent(PIXABAY_KEY)}&q=${encodeURIComponent(q)}&image_type=photo&orientation=horizontal&safesearch=true&min_width=1000&per_page=10&order=popular`);
+  if (!r.ok) return null;
+  const h = (await r.json()).hits?.find((x) => x.largeImageURL && x.imageWidth >= 1000);
+  if (!h) return null;
+  await download(h.largeImageURL, path.join(IMG, `${slug}.jpg`)); // Pixabay asks you to host images yourself, not hotlink
+  return { src: `/blog/auto/${slug}.jpg`, alt, credit: `Image by ${h.user} from Pixabay`, creditUrl: h.pageURL, license: 'Pixabay Content License' };
+}
+
 async function commons(q, slug, alt) {
   const u = `${COMMONS}?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=15&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap')}&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1200`;
   const r = await timed(u); if (!r.ok) return null;
@@ -125,7 +150,7 @@ async function commons(q, slug, alt) {
 }
 
 async function getImage(q, slug, alt) {
-  for (const f of [pexels, commons]) { try { const i = await f(q, slug, alt); if (i) return i; } catch (e) { console.warn('  image source failed:', e.message); } }
+  for (const f of [pixabay, pexels, commons]) { try { const i = await f(q, slug, alt); if (i) return i; } catch (e) { console.warn('  image source failed:', e.message); } }
   return null;
 }
 
