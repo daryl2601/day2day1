@@ -1,0 +1,27 @@
+name: Daily blog posts
+on:
+  schedule:
+    - cron: '0 6 * * *'   # 06:00 UTC every day (07:00 in Lagos)
+  workflow_dispatch: {}   # lets you press "Run workflow" for an instant batch
+permissions:
+  contents: write
+concurrency: daily-posts
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Write today's posts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: node scripts/generate-posts.mjs
+      - name: Commit new posts
+        run: |
+          git config user.name "day2day bot"
+          git config user.email "bot@day2day.fun"
+          git add src/data/auto public/blog/auto
+          if git diff --cached --quiet; then echo "nothing new"; else git commit -m "Add daily blog posts" && git push; fi
