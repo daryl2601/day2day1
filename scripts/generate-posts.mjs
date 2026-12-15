@@ -50,7 +50,7 @@ async function existing() {
 }
 
 // Tries each model in turn. A 429 (quota) or 404 (model not available on this key) moves on to the next one.
-const MODELS = [...new Set([MODEL, ...(process.env.GEMINI_FALLBACKS || 'gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.0-flash').split(',').map((m) => m.trim()).filter(Boolean)])];
+const MODELS = [...new Set([MODEL, ...(process.env.GEMINI_FALLBACKS || 'gemini-3.1-flash-lite,gemini-3.6-flash,gemini-3.8-flash').split(',').map((m) => m.trim()).filter(Boolean)])];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let lastErr = '';
 async function gemini(system, user) {
@@ -192,16 +192,30 @@ async function makeOne(cat, recent) {
   };
 }
 
+async function probe() {
+  console.log('--- diagnosis ---');
+  for (const [label, tools] of [['without search', undefined], ['with search', [{ google_search: {} }]]]) {
+    for (const model of MODELS) {
+      try {
+        const r = await fetch(`${GEMINI}/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Reply with the single word ok' }] }], ...(tools ? { tools } : {}), generationConfig: { maxOutputTokens: 64 } }) });
+        console.log(`  ${model} ${label}: HTTP ${r.status}`);
+      } catch (e) { console.log(`  ${model} ${label}: ${e.message}`); }
+    }
+  }
+}
+
 const all = await existing();
-let made = 0;
+let made = 0, dead = false;
 for (const cat of Object.keys(CATS)) {
+  if (dead) break;
   let got = 0;
-  for (let attempt = 0; attempt < PER + 2 && got < PER; attempt++) {
+  for (let attempt = 0; attempt < PER + 1 && got < PER; attempt++) {
     try {
+      if (made) await sleep(15000); // stay under per-minute limits
       const p = await makeOne(cat, all);
       if (p) { await writeFile(path.join(DATA, `${p.slug}.json`), JSON.stringify(p, null, 2)); all.unshift(p); got++; made++; console.log(`  + ${cat}: ${p.title} (${p.sources.length} sources, image: ${p.image ? 'yes' : 'cover'})`); }
-    } catch (e) { console.warn(`  ${cat} attempt failed: ${e.message}`); }
+    } catch (e) { console.warn(`  ${cat} attempt failed: ${e.message}`); if (/all models refused/.test(e.message)) { dead = true; break; } }
   }
 }
 console.log(`Done. ${made} new post(s).`);
-if (!made) process.exit(1);
+if (!made) { if (dead) await probe(); process.exit(1); }
