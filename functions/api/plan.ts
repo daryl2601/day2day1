@@ -1,6 +1,6 @@
 // The day planner. Receives a compact, privacy-trimmed snapshot of the person's surroundings and to-do list,
-// asks Gemini for a realistic plan for the next hours, then validates the shape before returning it.
-import { askGemini, clip, json, verifyUser, type Env } from '../_shared/auth';
+// asks AI for a realistic plan for the next hours, then validates the shape before returning it.
+import { askAI, clip, json, verifyUser, type Env } from '../_shared/auth';
 
 const SYSTEM = `You are the planner inside day2day, a calm daily-life app. Build a realistic, kind plan for the person's next hours using their real surroundings.
 Reply with JSON only:
@@ -43,7 +43,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     wantsToday: clip(body.wantsToday, 160),
   };
   try {
-    const out = clean(await askGemini(env, SYSTEM, JSON.stringify({ data }), 1100));
+    const out = clean(await askAI(env, SYSTEM, JSON.stringify({ data }), 1100));
     if (!out) return json({ error: 'unavailable' }, 503);
     return json(out);
   } catch {

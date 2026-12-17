@@ -1,5 +1,5 @@
 // Dayo, the little sky-spirit. All of his words live here, so he works with no account and no internet.
-// Signed-in people can get Gemini-written replies through /api/wish; everything it returns is validated again here.
+// Signed-in people can get AI-written replies through /api/wish; everything it returns is validated again here.
 
 export type Part = 'morning' | 'afternoon' | 'evening' | 'night';
 export interface Reply { line: string; step: string; care?: boolean }
@@ -188,7 +188,7 @@ const clipS = (t: string, n = 80) => { const x = t.replace(/\s+/g, ' ').trim(); 
 
 /**
  * The on-device Dayo. Not an AI, but a real little coach: it asks about your goal, what you are doing and what blocks you,
- * then reflects your own answers back with steps. Signed-in people get the Gemini version instead.
+ * then reflects your own answers back with steps. Signed-in people get the AI version instead.
  */
 export function coachReply(history: Msg[], ctx?: Pick<ChatCtx, 'weather'>): { text: string; quick: string[]; task?: string } {
   const users = history.filter((m) => m.role === 'user').map((m) => m.text);

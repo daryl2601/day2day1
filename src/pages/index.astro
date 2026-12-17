@@ -8,6 +8,7 @@ import Mood from '../components/Mood.tsx';
 import AuthCard from '../components/AuthCard.tsx';
 import SmartAdd from '../components/SmartAdd.tsx';
 import WishWall from '../components/WishWall.tsx';
+import PinnedBar from '../components/PinnedBar.tsx';
 
 const ticker = ['habits', 'focus', 'spending', 'quick lists', 'mood', 'free forever basics', 'works offline-ish', 'no ads', 'your data stays yours', 'built for real days'];
 const year = new Date().getFullYear();
@@ -61,6 +62,8 @@ const year = new Date().getFullYear();
     <div id="toolkit"></div>
 
     <!-- MORNING -->
+    <PinnedBar client:visible={{ rootMargin: '400px' }} />
+
     <section class="chapter" id="rituals" data-nav>
       <div class="wrap chapter__grid">
         <div class="chapter__text">
@@ -204,7 +207,7 @@ const year = new Date().getFullYear();
         </div>
         <div><h4>Toolkit</h4><ul><li><a href="#rituals">Habits</a></li><li><a href="#focus">Focus</a></li><li><a href="#money">Money</a></li><li><a href="#notes">Lists</a></li><li><a href="#mood">Mood</a></li></ul></div>
         <div><h4>Account</h4><ul><li><a href="#join">Sign up</a></li><li><a href="/login">Log in</a></li><li><a href="/login?forgot=1">Reset password</a></li></ul></div>
-        <div><h4>Learn</h4><ul><li><a href="/about">About</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/faq">FAQ</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/contact">Contact</a></li></ul></div>
+        <div><h4>Learn</h4><ul><li><a href="/about">About</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/tools">Free tools</a></li><li><a href="/faq">FAQ</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/contact">Contact</a></li></ul></div>
         <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/cookies">Cookies</a></li><li><a href="/accessibility">Accessibility</a></li></ul></div>
       </div>
       <svg class="wordmark" viewBox="0 0 1000 345" role="presentation" aria-hidden="true" focusable="false">

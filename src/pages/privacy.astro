@@ -12,15 +12,15 @@ import Base from '../layouts/Base.astro';
       <h2>Location</h2>
       <p>The My day page uses an approximate location that Cloudflare derives from your network connection, and an exact one only if you press “Use my exact location” and your browser allows it. Exact coordinates are rounded and kept in your browser. They are sent to Open-Meteo (weather and air quality) and to OpenStreetMap services (place names and nearby places) so those lookups can work. You can remove the stored location at any time with “Forget my location”.</p>
       <h2>AI features</h2>
-      <p>When you are signed in and ask for a plan or use Smart Add, a short summary is sent through our server to Google’s Gemini API: the time, a weather summary, the name of your area (never coordinates), nearby place names, and the open tasks or sentence you typed. Please do not type secrets into task names. Without an account, everything is parsed on your device.</p>
+      <p>When you are signed in and ask for a plan or use Smart Add, a short summary is sent securely through our server to a trusted AI service provider: the time, a weather summary, the name of your area (never coordinates), nearby place names, and the open tasks or sentence you typed. Please do not type secrets into task names. Without an account, everything is parsed on your device.</p>
       <h2>Why</h2>
       <p>To let you sign in, confirm your email, reset your password, sync your data and tune the app to where you are.</p>
       <h2>Who processes it</h2>
-      <p>Supabase (accounts and synced data), Resend (transactional emails), Cloudflare (hosting and delivery), Open-Meteo and OpenStreetMap (weather and places), and Google (Gemini AI planner).</p>
+      <p>Supabase (accounts and synced data), Resend (transactional emails), Cloudflare (hosting and delivery), Open-Meteo and OpenStreetMap (weather and places), and a trusted AI service provider that helps write plans and replies.</p>
       <h2>Demo tools</h2>
       <p>The tools on the home page are demos that save nothing. The My day page saves to your browser, and to your account when you are signed in.</p>
       <h2>Dayo chat and analytics</h2>
-      <p>When you are signed in and talk to Dayo, your messages and a rounded summary (city, weather, open task counts) are sent to Google Gemini through our server to write a reply. If you tick the option, Google Search may be used to check what is current. If enabled, Cloudflare Web Analytics counts page views without cookies.</p>
+      <p>When you are signed in and talk to Dayo, your messages and a rounded summary (city, weather, open task counts) are sent securely through our server to a trusted AI service provider to write a reply. If you tick the option, a web search may be used to check what is current. If enabled, Cloudflare Web Analytics counts page views without cookies.</p>
       <h2>Your choices</h2>
       <p>You can ask us to export or delete your account at any time by emailing the address on the site.</p>
     </div>

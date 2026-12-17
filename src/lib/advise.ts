@@ -1,5 +1,5 @@
 // Turns "what is it like out there, and when" into plain, useful nudges. Rules only: instant, free, offline-safe.
-// The AI planner (Gemini) builds on the same facts when someone is signed in.
+// The AI planner (AI) builds on the same facts when someone is signed in.
 import { describe, aqiLabel, type HourSlot, type Weather, type Nearby, type PlaceType } from './env';
 
 export interface Advice { icon: string; title: string; why: string; kind: 'focus' | 'move' | 'errand' | 'rest' | 'social' | 'meal'; place?: PlaceType }

@@ -1,6 +1,6 @@
-// Smart Add, upgraded: Gemini reads a short sentence and returns one structured intent.
+// Smart Add, upgraded: AI reads a short sentence and returns one structured intent.
 // The site validates the answer again (sanitizeIntent), so a bad reply can never break anything.
-import { askGemini, clip, json, verifyUser, type Env } from '../_shared/auth';
+import { askAI, clip, json, verifyUser, type Env } from '../_shared/auth';
 
 const SYSTEM = `You turn one short everyday sentence into ONE JSON object for a daily-life app. Reply with JSON only.
 Shapes:
@@ -19,7 +19,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const text = clip(body.text, 200);
   if (!text) return json({ error: 'empty' }, 400);
   try {
-    const out = await askGemini(env, SYSTEM, `Time of day: ${clip(body.part, 12)}\nSentence: """${text}"""`, 200);
+    const out = await askAI(env, SYSTEM, `Time of day: ${clip(body.part, 12)}\nSentence: """${text}"""`, 200);
     if (!out) return json({ error: 'unavailable' }, 503);
     return json(out);
   } catch {

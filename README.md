@@ -109,11 +109,11 @@ How location works (all free, no keys):
 
 ### One-time setup for accounts, sync and AI
 1. **Sync:** Supabase > SQL Editor > paste `supabase/schema.sql` > Run. One private row per person, protected by row-level security.
-2. **Gemini (Google AI Studio):** Cloudflare Pages > your project > Settings > Variables and Secrets > add `GEMINI_API_KEY` as an **encrypted** secret. Optional `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). Redeploy.
+2. **Cerebras (Google AI Studio):** Cloudflare Pages > your project > Settings > Variables and Secrets > add `CEREBRAS_API_KEY` as an **encrypted** secret. Optional `CEREBRAS_MODEL` (default `gemini-3.5-flash-lite`). Redeploy.
 3. The two functions (`/api/plan`, `/api/intent`) only answer signed-in people (they verify the Supabase token), so strangers cannot spend your key. The key never reaches the browser.
 4. The Functions read the same `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` variables you already set.
 
-Free-tier limits for Gemini change; check your own limits in Google AI Studio (aistudio.google.com/rate-limit). If the limit is hit or the key is missing, the app quietly falls back to the on-device planner and parser.
+Free-tier limits for Cerebras change; check your own limits in Google AI Studio (aistudio.google.com/rate-limit). If the limit is hit or the key is missing, the app quietly falls back to the on-device planner and parser.
 
 ### How sync works
 The habits, list, spending and mood data live in your browser first (works offline). When signed in, those four keys are mirrored into one `user_state` row; the newest write per key wins. Two devices editing the same list at the same moment can overwrite each other's last change.
@@ -121,12 +121,12 @@ The habits, list, spending and mood data live in your browser first (works offli
 ## Dayo, the wish spirit
 An original character (SVG drawn in code, no images) who flies in once a day, perches bottom-left and asks for a wish. Tapping him opens a small panel with today's whisper, five quick wishes and a free-text box. Replies are a warm line plus one tiny step that can be added to the list.
 - Works offline: `src/lib/genie.ts` holds all the words and a keyword classifier.
-- Signed-in people get Gemini-written replies via `functions/api/wish.ts` (falls back to the on-device ones).
+- Signed-in people get Cerebras-written replies via `functions/api/wish.ts` (falls back to the on-device ones).
 - If a wish sounds like self-harm, Dayo never gives motivation lines. He shows a caring message that points to a trusted person and local emergency services, and the AI is not called.
 - "Let Dayo rest for today" hides him until tomorrow. Reduced-motion users get him perched with no flying or sparkles.
 
 ## Dayo chat, SEO and extra env vars
-- `/api/chat` is Dayo's conversation (Gemini, optional Google Search grounding). `/api/health` shows which secrets are set; while signed in, `/api/health?probe=1` makes one real Gemini call and shows Google's answer.
+- `/api/chat` is Dayo's conversation (Cerebras, optional Google Search grounding). `/api/health` shows which secrets are set; while signed in, `/api/health?probe=1` makes one real Cerebras call and shows Google's answer.
 - `/api/contact` (optional): set `RESEND_API_KEY` and `CONTACT_TO` as Cloudflare Secrets. Without them the form opens the visitor's email app.
 - Optional build vars: `PUBLIC_GSC_VERIFICATION` (Search Console meta tag), `PUBLIC_CF_ANALYTICS_TOKEN` (Cloudflare Web Analytics), `PUBLIC_CONTACT_EMAIL`.
 - SEO: sitemap.xml, robots.txt, llms.txt, JSON-LD (Organization, WebSite, FAQPage, HowTo, Article, Breadcrumb), canonical and Open Graph on every page. Account pages are noindex.
@@ -145,11 +145,17 @@ Mood orbs and skyline chart (Mood.tsx), redesigned header, Father Christmas (San
 
 ## v13: Free tools hub
 Ten no-login tools at `/tools` (habit tracker, Pomodoro + ambient sound, invoice PDF, WhatsApp link, daily word, daily trivia, wheel + giveaway picker, savings goal NGN/USD/GBP/CAD, split bill, data estimator). Data stays in the browser (localStorage). Pin favourites to the homepage bar. Every tool page carries a 400+ word guide and FAQ.
-`/api/assist` powers the optional "Ask Dayo" helper (signed-in only, uses the same `GEMINI_API_KEY` Cloudflare secret, never exposed to the browser).
+`/api/assist` powers the optional "Ask Dayo" helper (signed-in only, uses the same `CEREBRAS_API_KEY` Cloudflare secret, never exposed to the browser).
 Optional: set `PUBLIC_ADSENSE_CLIENT=ca-pub-XXXXXXXX` as a build variable only after AdSense approval, and add `public/ads.txt` with your publisher line.
 
 ## v14: seasonal greetings + daily sourced blog
 - Festive toggle, snow and Father Christmas are gone. `SeasonGreeting` shows a designed card once per visit on real occasions (New Year, Valentine's, Ramadan, Eid, Easter, Workers' Day, Children's Day, Democracy Day, Independence Day, Christmas). Dates live in `src/lib/seasons.ts`; preview any with `/?greet=eidfitr`.
-- `scripts/generate-posts.mjs` + `.github/workflows/daily-posts.yml` write one lifestyle, one entertainment and one world-news post every day (06:00 UTC), grounded with Google Search, with credited sources and photos (Pexels if `PEXELS_API_KEY` is set, otherwise Wikimedia Commons free licences, otherwise a branded cover). Posts are saved as JSON in `src/data/auto/` and the commit triggers a Cloudflare rebuild.
-- Setup: GitHub repo → Settings → Secrets and variables → Actions → add `GEMINI_API_KEY` (and optionally `PEXELS_API_KEY`). Then Actions → "Daily blog posts" → Run workflow for the first batch. Also Settings → Actions → General → Workflow permissions → Read and write.
+- `scripts/generate-posts.mjs` + `.github/workflows/daily-posts.yml` write one lifestyle, one entertainment and one world-news post every day (06:00 UTC), grounded with Google Search, with credited sources and photos (Pixabay if `PIXABAY_API_KEY` is set, then Pexels if `PEXELS_API_KEY` is set, otherwise Wikimedia Commons free licences, otherwise a branded cover). Posts are saved as JSON in `src/data/auto/` and the commit triggers a Cloudflare rebuild.
+- Setup: GitHub repo → Settings → Secrets and variables → Actions → add `CEREBRAS_API_KEY` (and optionally `PEXELS_API_KEY`). Then Actions → "Daily blog posts" → Run workflow for the first batch. Also Settings → Actions → General → Workflow permissions → Read and write.
 - Add `POSTS_PER_CATEGORY` (1 to 3) as an env in the workflow to publish more per day.
+
+
+## v15: AI provider is now Cerebras
+- Cloudflare Pages secret `CEREBRAS_API_KEY` (replaces `CEREBRAS_API_KEY`). Optional `CEREBRAS_MODEL` (default `gpt-oss-120b`).
+- GitHub Actions secret `CEREBRAS_API_KEY` for the daily blog writer. Cerebras has no web-search feature, so the writer now reads public RSS feeds, picks a story, downloads those articles and writes an original summary. Sources credited are the real articles it read. Edit the feed lists at the top of `scripts/generate-posts.mjs`, or set `FEEDS_JSON`.
+- Dayo can no longer look things up online; it says so when a question needs live information.

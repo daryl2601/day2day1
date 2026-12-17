@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Writes new, sourced blog posts (lifestyle, entertainment, world news) into src/data/auto/*.json.
-// Runs on GitHub Actions each day. Needs GEMINI_API_KEY (a GitHub secret, never in the repo or the browser).
-// Optional: PEXELS_API_KEY for photos. Without it, free-licence Wikimedia Commons photos are used, then a branded cover.
+// How: it reads public RSS feeds, lets the AI pick one story, downloads those articles, and has the AI write an
+// ORIGINAL summary from them. The credited sources are the real articles it was given, never invented.
+// Runs on GitHub Actions each day. Needs CEREBRAS_API_KEY (a GitHub secret, never in the repo or the browser).
+// Photos: Pixabay (PIXABAY_API_KEY), then Pexels (PEXELS_API_KEY), then Wikimedia Commons, then a branded cover.
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const KEY = process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-const GEMINI = process.env.GEMINI_BASE || 'https://generativelanguage.googleapis.com';
+const KEY = process.env.CEREBRAS_API_KEY;
+const MODEL = process.env.CEREBRAS_MODEL || 'gpt-oss-120b';
+const AI = process.env.CEREBRAS_BASE || 'https://api.cerebras.ai';
 const COMMONS = process.env.COMMONS_API || 'https://commons.wikimedia.org/w/api.php';
 const PEXELS = process.env.PEXELS_BASE || 'https://api.pexels.com';
 const PEXELS_KEY = process.env.PEXELS_API_KEY;
@@ -17,30 +19,32 @@ const ROOT = process.env.POST_ROOT || process.cwd();
 const DATA = path.join(ROOT, 'src/data/auto');
 const IMG = path.join(ROOT, 'public/blog/auto');
 const PER = Math.max(1, Math.min(3, Number(process.env.POSTS_PER_CATEGORY) || 1));
-const UA = 'day2day.fun blog bot (https://day2day.fun; hello@day2day.fun)';
-if (!KEY) { console.error('GEMINI_API_KEY is not set'); process.exit(1); }
+const UA = 'Mozilla/5.0 (compatible; day2day.fun blog bot; +https://day2day.fun)';
+if (!KEY) { console.error('CEREBRAS_API_KEY is not set'); process.exit(1); }
 
 const today = new Date().toISOString().slice(0, 10);
 const nice = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const COMMON = `You write for day2day.fun, a friendly free daily-life app popular in Nigeria and across Africa. Audience: students, young professionals, families. Today is ${nice}.
-Use Google Search to ground every factual claim in real, current sources. Write in your own words (never copy sentences from a source; quote at most a short phrase). Warm, clear, specific, no clickbait, no hype, no filler. 650 to 900 words. Use "## " headings (3 to 5 of them) and short paragraphs. Do not mention any AI model or company. Do not invent facts, quotes, statistics, names or dates: if you cannot verify it, leave it out. Never reproduce song lyrics.`;
+You are given SOURCE MATERIAL (real articles). Write an original post in your own words that explains and adds useful context for our readers. Use ONLY facts that appear in the source material. Never copy sentences (quote at most a short phrase of under 12 words, in quotation marks, attributed). Attribute claims to their outlet ("according to ..."). Warm, clear, specific, no clickbait, no hype, no filler. 650 to 900 words. Use "## " headings (3 to 5) and short paragraphs. Do not invent facts, quotes, statistics, names or dates. Do not mention any AI model or company. Never reproduce song lyrics.`;
 
 const CATS = {
-  lifestyle: { label: 'Lifestyle', prompt: `${COMMON}\nCategory: LIFESTYLE. Choose one useful, timely topic about everyday life: habits, wellbeing, money, food, study or work routines, family, travel, tech for daily life. Prefer angles that work in Nigeria and Africa (data costs, power, transport, budgets). Give concrete steps the reader can use today.` },
-  entertainment: { label: 'Entertainment', prompt: `${COMMON}\nCategory: ENTERTAINMENT. Choose one current story from music (Afrobeats and global), film and TV (including Nollywood), streaming, gaming or pop culture from the last few days. Report facts and what to watch or listen to. No gossip about private lives, no rumours, no unverified claims about real people.` },
-  'world-news': { label: 'World news', prompt: `${COMMON}\nCategory: TRENDING WORLD NEWS. Choose one major, well-reported story from the last 48 hours. Write a calm explainer: what happened, why it matters, what happens next. Attribute claims to their outlet ("according to ..."). Neutral tone, no opinion, no speculation, no graphic detail, no telling people how to vote. If only one outlet reports it, pick a different story.` },
+  lifestyle: { label: 'Lifestyle', angle: 'LIFESTYLE: habits, wellbeing, money, food, study or work routines, family, everyday tech. Add practical steps that work in Nigeria and Africa (data costs, power, transport, budgets).' },
+  entertainment: { label: 'Entertainment', angle: 'ENTERTAINMENT: music (Afrobeats and global), film and TV (including Nollywood), streaming, gaming, culture. Report facts and what to watch or listen to. No gossip about private lives, no rumours.' },
+  'world-news': { label: 'World news', angle: 'WORLD NEWS: a calm explainer. What happened, why it matters, what happens next. Neutral tone, no opinion, no speculation, no graphic detail, no advice on how to vote.' },
 };
 
-const FORMAT = `Reply in EXACTLY this format and nothing else:
-<<<META>>>
-{"title":"clear headline under 85 characters","description":"one sentence under 155 characters","imageQuery":"2 to 4 plain words describing a generic, relevant photo (a place, object or scene, never a named private person)","imageAlt":"short factual alt text","takeaways":["point","point","point"]}
-<<<BODY>>>
-(the article in markdown, with ## headings; do not repeat the title)
-If you cannot find a reliable, current, well-sourced story, reply only with: SKIP`;
+// Public RSS feeds. Any feed that fails is skipped. Override with FEEDS_JSON='{"lifestyle":["https://..."]}'.
+const FEEDS = process.env.FEEDS_JSON ? JSON.parse(process.env.FEEDS_JSON) : {
+  lifestyle: ['https://feeds.npr.org/510307/rss.xml', 'https://zenhabits.net/feed/', 'https://lifehacker.com/feed/rss', 'https://www.theguardian.com/lifeandstyle/rss', 'https://techcabal.com/feed/'],
+  entertainment: ['https://thenativemag.com/feed/', 'https://variety.com/feed/', 'https://deadline.com/feed/', 'https://pitchfork.com/feed/feed-news/rss', 'https://www.theguardian.com/culture/rss'],
+  'world-news': ['https://www.aljazeera.com/xml/rss/all.xml', 'https://rss.dw.com/rdf/rss-en-all', 'https://www.france24.com/en/rss', 'https://www.premiumtimesng.com/feed', 'https://www.channelstv.com/feed/', 'https://punchng.com/feed/'],
+};
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 70);
 const words = (s) => s.split(/\s+/).filter(Boolean).length;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const decode = (t) => (t || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&#x27;/g, "'").replace(/&nbsp;/g, ' ').replace(/&#8217;/g, '’').replace(/\s+/g, ' ').trim();
 
 async function existing() {
   await mkdir(DATA, { recursive: true }); await mkdir(IMG, { recursive: true });
@@ -49,61 +53,61 @@ async function existing() {
   return out;
 }
 
-// Tries each model in turn. A 429 (quota) or 404 (model not available on this key) moves on to the next one.
-const MODELS = [...new Set([MODEL, ...(process.env.GEMINI_FALLBACKS || 'gemini-3.1-flash-lite,gemini-3.6-flash,gemini-3.8-flash').split(',').map((m) => m.trim()).filter(Boolean)])];
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** One chat call. The free tier allows only a few requests a minute, so a 429 waits and retries. */
 let lastErr = '';
-async function gemini(system, user) {
-  const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.7, maxOutputTokens: 8000 } });
-  for (const model of MODELS) {
-    for (let wait = 0; wait < 2; wait++) {
-      const res = await fetch(`${GEMINI}/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY }, body });
-      if (res.ok) {
-        const d = await res.json(); const c = d.candidates?.[0];
-        return { text: (c?.content?.parts || []).map((p) => p.text || '').join(''), chunks: c?.groundingMetadata?.groundingChunks || [] };
-      }
-      const raw = await res.text().catch(() => '');
-      let msg = raw.slice(0, 300); try { msg = JSON.parse(raw).error?.message?.slice(0, 300) || msg; } catch {}
-      lastErr = `${model} -> ${res.status}: ${msg}`; console.warn('  ' + lastErr);
-      const delay = Number((raw.match(/retry in ([\d.]+)s/i) || raw.match(/"retryDelay":\s*"(\d+)s"/) || [])[1]);
-      if (res.status === 429 && wait === 0 && delay > 0 && delay <= 45) { await sleep((delay + 1) * 1000); continue; } // short per-minute limit: wait once
-      break;
-    }
+async function ai(system, user, maxTokens = 7000) {
+  const body = JSON.stringify({ model: MODEL, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.6, max_completion_tokens: maxTokens, ...(MODEL.startsWith('gpt-oss') ? { reasoning_effort: 'medium' } : {}) });
+  for (let i = 0; i < 4; i++) {
+    const res = await fetch(`${AI}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body });
+    if (res.ok) return ((await res.json()).choices?.[0]?.message?.content || '').trim();
+    const raw = await res.text().catch(() => ''); let msg = raw.slice(0, 240); try { const j = JSON.parse(raw); msg = j.message || j.error?.message || msg; } catch {}
+    lastErr = `${MODEL} -> ${res.status}: ${msg}`; console.warn('  ' + lastErr);
+    if (res.status === 429 || res.status >= 500) { await sleep(Number(process.env.RETRY_MS ?? 20000) * (i + 1)); continue; }
+    break;
   }
-  throw new Error(`all models refused (${lastErr.slice(0, 160)})`);
+  throw new Error(`ai refused (${lastErr.slice(0, 160)})`);
 }
 
-async function timed(url, opt = {}, ms = 8000) {
+async function timed(url, opt = {}, ms = 10000) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
-  try { return await fetch(url, { ...opt, signal: ctl.signal, headers: { 'user-agent': UA, ...(opt.headers || {}) } }); } finally { clearTimeout(t); }
+  try { return await fetch(url, { ...opt, signal: ctl.signal, headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5', ...(opt.headers || {}) } }); } finally { clearTimeout(t); }
 }
 
-/** Grounding links are Google redirects. Resolve them to the real article and read its title for the credit. */
-async function resolveSources(chunks) {
-  const seen = new Set(); const out = [];
-  for (const c of chunks) {
-    const w = c.web; if (!w?.uri) continue;
-    let url = w.uri;
-    try {
-      if (/vertexaisearch\.cloud\.google\.com|google\.com\/grounding/.test(url)) {
-        const r = await timed(url, { redirect: 'manual' }, 6000);
-        const loc = r.headers.get('location'); if (loc) url = loc;
-      }
-      const u = new URL(url); if (!/^https?:$/.test(u.protocol)) continue;
-      if (/vertexaisearch|google\.com$/.test(u.hostname)) continue;
-      const key = u.hostname + u.pathname; if (seen.has(key)) continue; seen.add(key);
-      let title = '';
-      try {
-        const r = await timed(url, {}, 6000); const html = (await r.text()).slice(0, 60000);
-        title = (html.match(/<title[^>]*>([^<]{3,200})<\/title>/i)?.[1] || '').replace(/\s+/g, ' ').trim();
-      } catch {}
-      const host = u.hostname.replace(/^www\./, '');
-      out.push({ title: (title || w.title || host).replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').slice(0, 140), url: u.toString(), outlet: host });
-    } catch {}
-    if (out.length >= 8) break;
-  }
-  return out;
+/** Reads RSS/Atom items from the last few days. */
+async function readFeed(url) {
+  try {
+    const r = await timed(url); if (!r.ok) { console.log(`  feed ${new URL(url).hostname}: HTTP ${r.status}`); return []; }
+    const xml = await r.text(); const host = new URL(url).hostname.replace(/^www\./, '');
+    const out = [];
+    for (const m of xml.matchAll(/<(item|entry)[\s>][\s\S]*?<\/\1>/g)) {
+      const it = m[0];
+      const title = decode(it.match(/<title[^>]*>([\s\S]*?)<\/title>/)?.[1]);
+      const link = (it.match(/<link[^>]*href="([^"]+)"/)?.[1]) || decode(it.match(/<link[^>]*>([\s\S]*?)<\/link>/)?.[1]) || decode(it.match(/<guid[^>]*>([\s\S]*?)<\/guid>/)?.[1]);
+      const when = Date.parse(decode(it.match(/<(?:pubDate|published|updated|dc:date)[^>]*>([\s\S]*?)<\//)?.[1]) || '');
+      const desc = decode(it.match(/<(?:description|summary)[^>]*>([\s\S]*?)<\/(?:description|summary)>/)?.[1]).slice(0, 260);
+      if (!title || !/^https?:\/\//.test(link || '')) continue;
+      if (when && Date.now() - when > Number(process.env.MAX_AGE_DAYS || 5) * 864e5) continue;
+      out.push({ title: title.slice(0, 150), url: link, outlet: host, desc, when: when || 0 });
+    }
+    return out.slice(0, 12);
+  } catch (e) { console.log(`  feed ${url}: ${e.message}`); return []; }
 }
+
+/** Downloads an article and extracts its readable paragraphs (best effort). */
+async function articleText(url) {
+  try {
+    const r = await timed(url, {}, 12000); if (!r.ok) return '';
+    const html = (await r.text()).slice(0, 400000).replace(/<(script|style|nav|footer|aside|header|form)[\s\S]*?<\/\1>/gi, ' ');
+    const paras = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => decode(m[1])).filter((t) => t.split(' ').length >= 8 && !/cookie|subscribe|newsletter|sign up|all rights reserved/i.test(t));
+    return paras.join('\n').slice(0, 5000);
+  } catch { return ''; }
+}
+
+const FORMAT = `Reply in EXACTLY this format and nothing else:
+<<<META>>>
+{"title":"clear headline under 85 characters","description":"one sentence under 155 characters","imageQuery":"2 to 4 plain words describing a generic, relevant photo (a place, object or scene, never a named private person)","imageAlt":"short factual alt text","takeaways":["point","point","point"]}
+<<<BODY>>>
+(the article in markdown, with ## headings; do not repeat the title)`;
 
 const strip = (h) => (h || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
@@ -169,18 +173,33 @@ function parse(text) {
   return { meta, body: m[2].trim() };
 }
 
-async function makeOne(cat, recent) {
+async function makeOne(cat, recent, used) {
+  const lists = await Promise.all((FEEDS[cat] || []).map(readFeed));
+  let items = lists.flat().filter((i) => !used.has(i.url));
+  const seenT = new Set(); items = items.filter((i) => { const k = i.title.toLowerCase().slice(0, 50); if (seenT.has(k)) return false; seenT.add(k); return true; });
+  items.sort((a, b) => b.when - a.when); items = items.slice(0, 30);
+  if (items.length < 3) { console.log(`  ${cat}: only ${items.length} fresh feed items, skipping`); return null; }
   const avoid = recent.slice(0, 40).map((p) => `- ${p.title}`).join('\n') || '(none yet)';
-  const { text, chunks } = await gemini(CATS[cat].prompt + `\nDo NOT repeat or closely re-cover any of these recent posts:\n${avoid}`, FORMAT);
-  const parsed = parse(text); if (!parsed) { console.log(`  ${cat}: model skipped or bad format`); return null; }
+  const menu = items.map((i, n) => `${n}. [${i.outlet}] ${i.title}${i.desc ? ' — ' + i.desc : ''}`).join('\n');
+  const pick = await ai('You are an editor. Reply with JSON only.', `${CATS[cat].angle}\nFrom the numbered list, choose ONE story for a post and 2 to 3 items that cover it or a closely related theme (prefer different outlets). Skip anything graphic, defamatory, a rumour, or already covered below.\nAlready covered:\n${avoid}\n\nLIST:\n${menu}\n\nReply: {"indices":[n,n],"why":"short"}`, 3000);
+  let idx; try { idx = JSON.parse(pick.slice(pick.indexOf('{'), pick.lastIndexOf('}') + 1)).indices; } catch { idx = null; }
+  idx = [...new Set((idx || []).map(Number).filter((n) => Number.isInteger(n) && items[n]))].slice(0, 3);
+  if (idx.length < 2) { console.log(`  ${cat}: no usable pick`); return null; }
+  const chosen = idx.map((n) => items[n]);
+  const texts = await Promise.all(chosen.map((c) => articleText(c.url)));
+  const have = chosen.map((c, i) => ({ ...c, text: texts[i] || c.desc })).filter((c) => (c.text || '').length > 200);
+  if (have.length < 2) { console.log(`  ${cat}: could not read 2 articles`); return null; }
+  await sleep(Number(process.env.PACE_MS ?? 14000));
+  const material = have.map((c, i) => `SOURCE ${i + 1} — ${c.outlet} — "${c.title}"\n${c.text}`).join('\n\n----\n\n');
+  const text = await ai(`${COMMON}\nCategory: ${CATS[cat].angle}`, `${FORMAT}\n\nSOURCE MATERIAL:\n${material}`);
+  const parsed = parse(text); if (!parsed) { console.log(`  ${cat}: bad format from model`); return null; }
   const { meta, body } = parsed;
   const title = String(meta.title || '').trim().slice(0, 100); if (title.length < 12) return null;
   const lines = body.replace(/\r/g, '').split('\n').map((l) => l.trim()).filter(Boolean).filter((l) => !/^#\s/.test(l)).map((l) => l.replace(/^\*{2}(.+)\*{2}$/, '$1'));
   const n = words(lines.join(' '));
   if (n < 400) { console.log(`  ${cat}: too short (${n} words)`); return null; }
   if (!lines.some((l) => l.startsWith('## '))) { console.log(`  ${cat}: no headings`); return null; }
-  const sources = await resolveSources(chunks);
-  if (sources.length < 2) { console.log(`  ${cat}: fewer than 2 verifiable sources, not published`); return null; }
+  const sources = have.map((c) => ({ title: c.title, url: c.url, outlet: c.outlet }));
   const slug = `${today}-${slugify(title)}`;
   const image = await getImage(String(meta.imageQuery || title).slice(0, 80), slug, String(meta.imageAlt || title).slice(0, 140));
   if (!image) await brandedCover(cat, slug);
@@ -192,30 +211,19 @@ async function makeOne(cat, recent) {
   };
 }
 
-async function probe() {
-  console.log('--- diagnosis ---');
-  for (const [label, tools] of [['without search', undefined], ['with search', [{ google_search: {} }]]]) {
-    for (const model of MODELS) {
-      try {
-        const r = await fetch(`${GEMINI}/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Reply with the single word ok' }] }], ...(tools ? { tools } : {}), generationConfig: { maxOutputTokens: 64 } }) });
-        console.log(`  ${model} ${label}: HTTP ${r.status}`);
-      } catch (e) { console.log(`  ${model} ${label}: ${e.message}`); }
-    }
-  }
-}
-
 const all = await existing();
+const used = new Set(all.flatMap((p) => (p.sources || []).map((x) => x.url)));
 let made = 0, dead = false;
 for (const cat of Object.keys(CATS)) {
   if (dead) break;
   let got = 0;
   for (let attempt = 0; attempt < PER + 1 && got < PER; attempt++) {
     try {
-      if (made) await sleep(15000); // stay under per-minute limits
-      const p = await makeOne(cat, all);
-      if (p) { await writeFile(path.join(DATA, `${p.slug}.json`), JSON.stringify(p, null, 2)); all.unshift(p); got++; made++; console.log(`  + ${cat}: ${p.title} (${p.sources.length} sources, image: ${p.image ? 'yes' : 'cover'})`); }
-    } catch (e) { console.warn(`  ${cat} attempt failed: ${e.message}`); if (/all models refused/.test(e.message)) { dead = true; break; } }
+      if (made) await sleep(Number(process.env.PACE_MS ?? 14000));
+      const p = await makeOne(cat, all, used);
+      if (p) { await writeFile(path.join(DATA, `${p.slug}.json`), JSON.stringify(p, null, 2)); all.unshift(p); p.sources.forEach((x) => used.add(x.url)); got++; made++; console.log(`  + ${cat}: ${p.title} (${p.sources.length} sources, image: ${p.image ? 'yes' : 'cover'})`); }
+    } catch (e) { console.warn(`  ${cat} attempt failed: ${e.message}`); if (/ai refused/.test(e.message)) { dead = true; break; } }
   }
 }
 console.log(`Done. ${made} new post(s).`);
-if (!made) { if (dead) await probe(); process.exit(1); }
+if (!made) process.exit(1);

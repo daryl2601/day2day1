@@ -1,5 +1,5 @@
 // Dayo's brain for signed-in people. Short, kind and grounded; steps back if someone sounds in real distress.
-import { askGemini, clip, json, verifyUser, type Env } from '../_shared/auth';
+import { askAI, clip, json, verifyUser, type Env } from '../_shared/auth';
 
 const SYSTEM = `You are Dayo, a small, warm sky-spirit inside a daily-life app. Someone tells you a wish for their day. Reply with JSON only: {"line":"...","step":"..."}.
 "line": 1 to 2 sentences, under 45 words, encouraging but honest. Not cheesy, no toxic positivity, no emojis, no medical, legal or financial advice.
@@ -17,7 +17,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!wish) return json({ error: 'empty' }, 400);
   if (DISTRESS.test(wish)) return json({ error: 'care' }, 422); // the app shows its own careful message
   try {
-    const out: any = await askGemini(env, SYSTEM, JSON.stringify({ part: clip(body.part, 12), weather: clip(body.weather, 60), wish }), 220);
+    const out: any = await askAI(env, SYSTEM, JSON.stringify({ part: clip(body.part, 12), weather: clip(body.weather, 60), wish }), 220);
     const line = clip(out?.line, 260), step = clip(out?.step, 160);
     if (!line || !step) return json({ error: 'unavailable' }, 503);
     return json({ line, step });

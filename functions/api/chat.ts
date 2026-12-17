@@ -1,5 +1,5 @@
-// Dayo as a thinking partner: a real multi-turn conversation, with optional Google Search for "what is working right now".
-import { chatGemini, clip, json, verifyUser, type ChatTurn, type Env } from '../_shared/auth';
+// Dayo as a thinking partner: a real multi-turn conversation, reasoning privately before each answer.
+import { chatAI, clip, json, verifyUser, type ChatTurn, type Env } from '../_shared/auth';
 
 const DISTRESS = /(kill myself|suicid|end (it all|my life)|want to die|wanna die|don'?t want to (live|be here|exist)|hurt myself|self[- ]?harm|no reason to live|better off dead)/i;
 
@@ -13,7 +13,7 @@ METHOD
 1. If someone states a big or vague goal ("I want to be successful", "I want more money", "I want to change my life"), do NOT advise yet. Reflect it back in one line, then ask exactly ONE specific question to understand them: what it would look like for them, what they have actually been doing toward it, their field or situation, or what gets in the way.
 2. Across the next turns learn four things: the real goal, what they do now, the main obstacle, and the time they can give. Ask one question at a time. Build on their last answer, do not restart.
 3. When you know enough (usually after 2 or 3 answers), analyse honestly: what is working, what is missing, what to stop. Then give 3 concrete next steps in order of impact, with one first step they can do today in about 15 minutes.
-4. Use Google Search when the answer depends on what is current or trending (jobs, in-demand skills, platforms, opportunities, prices, news). Summarise simply, prefer their region when you know it, and say when something is uncertain. Never invent facts, numbers or sources.
+4. You cannot browse the web. For anything current (prices, news, vacancies, trends) say what you know in general terms, say plainly that it may be out of date, and suggest where they can check. Prefer their region when you know it. Never invent facts, numbers or sources.
 5. Use the context (time of day, weather, tasks, habits, place) only when it truly helps. Never mention that you were given context.
 6. No promises about results. No medical, legal or investment advice; point to a professional when it is serious.
 7. If someone sounds like they may harm themselves, stop coaching, respond with warmth, and encourage reaching someone they trust and their local emergency services. Do not give phone numbers.
@@ -64,7 +64,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (turns.some((t) => t.role === 'user' && DISTRESS.test(t.text))) return json({ care: true });
 
   try {
-    const out = await chatGemini(env, SYSTEM + ctxBlock(body.ctx), turns, body.search !== false);
+    const out = await chatAI(env, SYSTEM + ctxBlock(body.ctx), turns, false);
     const p = parseChat(out.text);
     if (!p.reply) return json({ error: 'unavailable' }, 503);
     return json({ ...p, sources: out.sources, searched: out.searched });

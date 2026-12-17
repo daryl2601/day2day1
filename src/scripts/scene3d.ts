@@ -43,7 +43,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: { reduced: boolean 
           float f = pow(1. - max(dot(normalize(vN), v), 0.), 2.4);
           vec3 base = mix(uA, uB, smoothstep(0., .6, vD) + .15*sin(uTime*.4));
           vec3 col = base*(.55 + .6*vD) + f*mix(uA, vec3(1.), .35)*1.4;
-          gl_FragColor = vec4(col, .55 + f*.45);
+          gl_FragColor = vec4(col, .42 + f*.4);
         }`,
       transparent: true,
     }),
@@ -103,7 +103,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: { reduced: boolean 
     const x = wide ? Math.sin(sSmooth * Math.PI * 3.2 + 0.6) * 2.6 : 0;
     const y = wide ? Math.cos(sSmooth * Math.PI * 2) * 0.5 : 1.8 - sSmooth * 1.2;
     orb.position.set(x + mx * 0.8, y - my * 0.5, -sSmooth * 1.5);
-    orb.scale.setScalar((wide ? 1 : 0.62) * (1.05 - sSmooth * 0.35));
+    orb.scale.setScalar((wide ? (H < 820 ? 0.82 : 1) : 0.62) * (1.05 - sSmooth * 0.35));
     orb.rotation.y = t * 0.12 + sSmooth * 6; orb.rotation.x = Math.sin(t * 0.2) * 0.25 + my * 0.4;
     rings.forEach((r, i) => { r.rotation.z += 0.0016 * (i + 1) * (i % 2 ? -1 : 1); (r.material as THREE.MeshBasicMaterial).color.copy(uni.uA.value); });
     moons.forEach((m, i) => { const a = t * (0.5 + i * 0.25) + i * 2; const R = 1.9 + i * 0.65; m.position.set(Math.cos(a) * R, Math.sin(a) * R, 0); });

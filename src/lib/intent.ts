@@ -209,7 +209,7 @@ export function remoteProvider(endpoint: string): IntentProvider {
   };
 }
 
-// Default to the built-in Gemini function. If it is not deployed or has no key, the on-device parser answers instead.
+// Default to the built-in AI function. If it is not deployed or has no key, the on-device parser answers instead.
 const endpoint = import.meta.env.PUBLIC_INTENT_ENDPOINT ?? '/api/intent';
 export const provider: IntentProvider = endpoint ? remoteProvider(endpoint) : localProvider;
 

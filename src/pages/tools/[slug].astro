@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import Share from '../../components/Share.tsx';
+import Habits from '../../components/Habits.tsx';
+import Pomodoro from '../../components/tools/Pomodoro.tsx';
+import Invoice from '../../components/tools/Invoice.tsx';
+import WhatsApp from '../../components/tools/WhatsApp.tsx';
+import WordGame from '../../components/tools/WordGame.tsx';
+import Trivia from '../../components/tools/Trivia.tsx';
+import Wheel from '../../components/tools/Wheel.tsx';
+import Savings from '../../components/tools/Savings.tsx';
+import SplitBill from '../../components/tools/SplitBill.tsx';
+import DataEstimator from '../../components/tools/DataEstimator.tsx';
+import PinButton from '../../components/PinButton.tsx';
+import { TOOLS, MORE, type ToolDef } from '../../lib/tools';
+export function getStaticPaths() { return TOOLS.map((t) => ({ params: { slug: t.slug }, props: { t } })); }
+const { t } = Astro.props as { t: ToolDef };
+const more = MORE[t.slug];
+const related = TOOLS.filter((o) => o.slug !== t.slug && o.group === t.group).concat(TOOLS.filter((o) => o.slug !== t.slug && o.group !== t.group)).slice(0, 3);
+const url = `https://day2day.fun/tools/${t.slug}`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, url, description: t.description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'HowTo', name: `How to use the ${t.name}`, step: t.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Tools', '/tools'], [t.name, `/tools/${t.slug}`]].map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: new URL(h, 'https://day2day.fun').toString() })) },
+];
+---
+<Base title={`${t.title} · day2day`} description={t.description} sky={0.4} schema={schema}>
+  <main id="main" class="tool-page wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true"> / </span><a href="/tools">Tools</a><span aria-hidden="true"> / </span><span aria-current="page">{t.name}</span></nav>
+    <header class="tool-head">
+      <span class="tool-head__ic" aria-hidden="true">{t.icon}</span>
+      <div><h1 class="display">{t.title.split(' (')[0]}</h1><p>{t.short} Free, private, and saved on your device.</p></div>
+      <PinButton client:load slug={t.slug} name={t.name} />
+    </header>
+    <section class="tool-app glass" aria-label={t.name}>
+      {t.slug === 'habit-tracker' && <Habits client:load />}
+      {t.slug === 'pomodoro-timer' && <Pomodoro client:load />}
+      {t.slug === 'invoice-generator' && <Invoice client:load />}
+      {t.slug === 'whatsapp-link-generator' && <WhatsApp client:load />}
+      {t.slug === 'daily-word-game' && <WordGame client:load />}
+      {t.slug === 'daily-trivia' && <Trivia client:load />}
+      {t.slug === 'spin-the-wheel' && <Wheel client:load />}
+      {t.slug === 'savings-goal-calculator' && <Savings client:load />}
+      {t.slug === 'split-bill-calculator' && <SplitBill client:load />}
+      {t.slug === 'data-usage-estimator' && <DataEstimator client:load />}
+    </section>
+    <article class="tool-guide">
+      <h2>About this tool</h2>
+      {t.intro.map((p) => <p>{p}</p>)}
+      <h2>How to use it</h2>
+      <ol>{t.steps.map((s) => <li>{s}</li>)}</ol>
+      <h2>Tips to get more from it</h2>
+      <ul>{t.tips.map((s) => <li>{s}</li>)}</ul>
+      {more && <><h2>{more.h}</h2>{more.p.map((p) => <p>{p}</p>)}</>}
+      <h2>Frequently asked questions</h2>
+      {t.faq.map((f) => <details class="faq"><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      <section class="about-box"><b>About day2day</b><p>day2day is a free web app that brings habits, a focus timer, money notes, lists and mood together, and plans your day around your local weather and daylight. Every tool here is free to use and keeps your data on your device.</p><a class="btn" href="/#join">Create a free account <span class="arrow" aria-hidden="true">→</span></a></section>
+      <Share client:idle url={`/tools/${t.slug}`} title={t.name} text={`${t.name} on day2day`} />
+    </article>
+    <section class="related" aria-labelledby="rt-h"><h2 id="rt-h" class="display">More free <em>tools</em></h2>
+      <ul class="tcards">{related.map((r) => <li class="tcard"><a href={`/tools/${r.slug}`} class="tcard__main"><span class="tcard__ic" aria-hidden="true">{r.icon}</span><h3>{r.name}</h3><p>{r.short}</p><em>Open tool <span aria-hidden="true">→</span></em></a></li>)}</ul></section>
+  </main>
+</Base>
