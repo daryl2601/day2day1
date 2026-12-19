@@ -159,3 +159,6 @@ Optional: set `PUBLIC_ADSENSE_CLIENT=ca-pub-XXXXXXXX` as a build variable only a
 - Cloudflare Pages secret `CEREBRAS_API_KEY` (replaces `CEREBRAS_API_KEY`). Optional `CEREBRAS_MODEL` (default `gpt-oss-120b`).
 - GitHub Actions secret `CEREBRAS_API_KEY` for the daily blog writer. Cerebras has no web-search feature, so the writer now reads public RSS feeds, picks a story, downloads those articles and writes an original summary. Sources credited are the real articles it read. Edit the feed lists at the top of `scripts/generate-posts.mjs`, or set `FEEDS_JSON`.
 - Dayo can no longer look things up online; it says so when a question needs live information.
+
+## v16: problem-solver tools
+Eight new tools: Say It Right (messages, with Pidgin), CV Line Booster, What's for Dinner, Market List & Budget, House Chore Rota, Kind Act of the Day, Kind Note Card, Gratitude Jar. Calculators and templates work offline for everyone; the "Ask Dayo" buttons (`/api/assist`) need a signed-in user and a `CEREBRAS_API_KEY`. Content lives in `src/lib/` (`sayit.ts`, `dishes.ts`, `kind.ts`, `tools2.ts`).

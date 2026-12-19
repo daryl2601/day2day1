@@ -11,6 +11,14 @@ import Wheel from '../../components/tools/Wheel.tsx';
 import Savings from '../../components/tools/Savings.tsx';
 import SplitBill from '../../components/tools/SplitBill.tsx';
 import DataEstimator from '../../components/tools/DataEstimator.tsx';
+import SayItRight from '../../components/tools/SayItRight.tsx';
+import CvBooster from '../../components/tools/CvBooster.tsx';
+import Dinner from '../../components/tools/Dinner.tsx';
+import MarketList from '../../components/tools/MarketList.tsx';
+import ChoreRota from '../../components/tools/ChoreRota.tsx';
+import KindAct from '../../components/tools/KindAct.tsx';
+import KindNote from '../../components/tools/KindNote.tsx';
+import GratitudeJar from '../../components/tools/GratitudeJar.tsx';
 import PinButton from '../../components/PinButton.tsx';
 import { TOOLS, MORE, type ToolDef } from '../../lib/tools';
 export function getStaticPaths() { return TOOLS.map((t) => ({ params: { slug: t.slug }, props: { t } })); }
@@ -34,6 +42,14 @@ const schema = [
       <PinButton client:load slug={t.slug} name={t.name} />
     </header>
     <section class="tool-app glass" aria-label={t.name}>
+      {t.slug === 'say-it-right' && <SayItRight client:load />}
+      {t.slug === 'cv-line-booster' && <CvBooster client:load />}
+      {t.slug === 'whats-for-dinner' && <Dinner client:load />}
+      {t.slug === 'market-list-budget' && <MarketList client:load />}
+      {t.slug === 'house-chore-rota' && <ChoreRota client:load />}
+      {t.slug === 'kind-act-of-the-day' && <KindAct client:load />}
+      {t.slug === 'kind-note-card' && <KindNote client:load />}
+      {t.slug === 'gratitude-jar' && <GratitudeJar client:load />}
       {t.slug === 'habit-tracker' && <Habits client:load />}
       {t.slug === 'pomodoro-timer' && <Pomodoro client:load />}
       {t.slug === 'invoice-generator' && <Invoice client:load />}

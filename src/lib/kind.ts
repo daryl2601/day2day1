@@ -1,0 +1,30 @@
+export const ACTS = [
+  'Text someone you have not spoken to in months, and ask how they are really doing.', 'Pay for a stranger’s transport or snack, quietly.', 'Tell a colleague one specific thing they do well.',
+  'Call a parent, grandparent or elder just to greet them.', 'Leave a kind comment under a small creator’s post.', 'Hold the door, give up your seat, or help carry something.',
+  'Send a voice note of encouragement to a friend who is struggling.', 'Clear out three things you do not need and give them to someone who does.', 'Say thank you to someone who serves you, and use their name.',
+  'Forgive a small thing you have been holding onto. You do not have to tell them.', 'Share a useful job, scholarship or opportunity with someone who needs it.', 'Cook a little extra and share it with a neighbour.',
+  'Let someone go ahead of you in a queue or in traffic.', 'Write a short thank-you note to a teacher or mentor, past or present.', 'Compliment a stranger sincerely. Keep it about what they chose, not their body.',
+  'Check on a friend who always checks on everyone else.', 'Recommend a small business you love to three people.', 'Listen for five full minutes without giving advice.',
+  'Put your phone away during a meal and give someone your full attention.', 'Share a book, course or video that helped you with someone who may need it.', 'Tip generously, even a little more than usual.',
+  'Remind someone of a time they were brave.', 'Offer to help a friend with something boring, like forms or moving.', 'Say sorry first, if it is time.', 'Pick up litter near your gate or on your street.',
+  'Introduce two people who should know each other.', 'Celebrate a friend’s small win out loud.', 'Give blood or sign up to a donor list, if you are able.', 'Teach someone one skill you have, for ten minutes.',
+  'Send a “thinking of you” message to someone who lost a loved one.', 'Buy from a small vendor and do not bargain too hard.', 'Be patient with someone who is slow today: a driver, a cashier, a child.',
+  'Post something encouraging, not boasting.', 'Donate a small amount to a cause you trust.', 'Water a plant, feed a bird, or be gentle to an animal.', 'Say something kind about yourself, out loud.',
+  'Make someone tea or a drink without being asked.', 'Reply to that message you have been avoiding, kindly.', 'Share the credit at work with someone who helped.', 'Ask a quiet person in your group what they think.',
+  'Give your old phone, clothes or books a second home.', 'Help a younger person with homework or a CV.', 'Walk someone to their bus stop or gate after dark.', 'Leave a positive review for a place that treated you well.',
+  'Tell a family member something you admire about them.', 'Let a mistake go without correcting someone in public.', 'Offer your skill free for an hour to someone who cannot afford it.', 'Send a prayer, wish or good thought to someone who needs it, and tell them.',
+  'Bring snacks for your team or class.', 'Learn and use the name of a security guard, cleaner or driver you see daily.', 'Support a friend’s business by sharing their page.', 'Smile first.',
+  'Be the one who says “are you okay?” in a group chat that has gone quiet.', 'Return something you borrowed, with a thank-you.', 'Save someone a seat, a plate, or a place in line.', 'Write down three things you are grateful for and tell one person why.',
+  'Be generous in your reply to someone who is wrong, and stay kind.', 'Spend an hour of your weekend helping at a community event.', 'Ask someone to teach you something, and thank them.', 'Do one small thing today that your future self will thank you for.',
+];
+export const NOTES: Record<string, string[]> = {
+  thanks: ['Thank you for always showing up for me. It means more than I say, and I am grateful for you.', 'I was thinking about how much you have done for me, and I wanted to say thank you properly. You are a blessing.', 'Thank you for being kind when it was not easy. I noticed, and I will not forget it.'],
+  courage: ['You are stronger than this week feels. Take it one step at a time, and know that I am cheering for you.', 'Whatever you are facing, you have gotten through hard days before. I believe in you.', 'Rest if you must, but do not quit. Your story is not finished.'],
+  birthday: ['Happy birthday! May this new year bring you good health, peace and everything your heart is quietly asking for.', 'Another year of you is a gift to everyone around you. Happy birthday, and may your joy overflow.', 'Wishing you a day full of laughter and a year full of answered prayers. Happy birthday!'],
+  miss: ['I miss you. No big reason, I just wanted you to know you are on my mind and in my heart.', 'The days are busy, but I still think of you often. Let us talk soon. I miss you.', 'Distance does not change how much you matter to me. Thinking of you today.'],
+  congrats: ['Congratulations! You worked hard for this, and I am so proud of you.', 'What wonderful news! You deserve every bit of this success. Celebrating with you!', 'Well done! Your effort paid off, and I cannot wait to see what you do next.'],
+  sorry: ['I am sorry. I value you more than being right, and I would like to make things better.', 'I have been thinking about what happened and I am truly sorry. You deserved better from me.', 'Please forgive me. I care about you and I want us to be okay.'],
+  justbecause: ['No reason, I just wanted to remind you that you are loved and appreciated.', 'You make the world a little brighter. I hope today treats you gently.', 'Just a small note to say: you matter, and I am glad you are in my life.'],
+};
+export const OCCASIONS: [string, string][] = [['thanks', 'Thank you'], ['courage', 'Encouragement'], ['birthday', 'Birthday'], ['miss', 'I miss you'], ['congrats', 'Congratulations'], ['sorry', 'I am sorry'], ['justbecause', 'Just because']];
+export const WIN_SEED = (d: string) => { let h = 2166136261; for (const c of d) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return Math.abs(h); };

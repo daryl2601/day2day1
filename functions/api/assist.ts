@@ -6,6 +6,10 @@ const TASKS: Record<string, string> = {
   wheel: `Task: suggest 8 distinct, fun and realistic options for the decision in data.topic. Reply JSON only: {"items":["short option"]}. Each under 40 characters.`,
   whatsapp: `Task: write 3 different ready-to-send WhatsApp messages for data.goal in the tone data.tone. Reply JSON only: {"items":["message"]}. Each under 280 characters, natural, no hashtags unless asked.`,
   savings: `Task: give 4 concrete, low-risk tips that help the person reach the goal in data (amounts, currency, months). No investment promises, no named products. Reply JSON only: {"items":["tip under 150 characters"]}.`,
+  sayit: `Task: write 3 different ready-to-send messages for the situation in data.goal, in the tone data.tone (polite, warm, firm or pidgin = light friendly Nigerian Pidgin). Keep any names, amounts and dates exactly as given and never invent facts. Each message under 320 characters, natural and respectful. Reply JSON only: {"items":["message"]}.`,
+  cv: `Task: rewrite the CV bullet in data.goal as 3 stronger versions. Start each with a different strong past-tense action verb, keep it truthful, never invent numbers (if there is no number, use a placeholder like [X%]), under 25 words each. Reply JSON only: {"items":["bullet"]}.`,
+  dinner: `Task: the person has the ingredients and budget level in data.goal. Suggest 3 realistic, affordable meal ideas common in Nigeria or West Africa that mostly use those ingredients. Format each as "Dish name: one-sentence method". Reply JSON only: {"items":["idea"]}.`,
+  kindnote: `Task: write 3 short, sincere, specific messages (under 260 characters) for the occasion in data.goal. Warm and genuine, no cliches, no hashtags. Reply JSON only: {"items":["message"]}.`,
   invoice: `Task: write 3 short, polite wordings for the invoice note or payment reminder described in data.goal. Reply JSON only: {"items":["wording under 220 characters"]}.`,
 };
 
