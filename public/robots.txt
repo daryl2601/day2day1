@@ -7,3 +7,4 @@ Disallow: /reset-password
 Disallow: /today
 
 Sitemap: https://day2day.fun/sitemap.xml
+Sitemap: https://day2day.fun/sitemap.txt
