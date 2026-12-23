@@ -934,3 +934,14 @@ html.modal-open { overflow: hidden; }
 .ni-card canvas { width: 100%; height: auto; border-radius: 22px; box-shadow: 0 24px 60px rgb(0 0 0 / .45); display: block; }
 @media (max-width: 760px) { .ni-note { grid-template-columns: 1fr; } .ni-card { max-width: 340px; margin-inline: auto; width: 100%; order: -1; } }
 @media (prefers-reduced-motion: reduce) { .ni-jar.is-shake { animation: none; } .ni-bar i { transition: none; } }
+
+/* file tools */
+.ipdf { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ipdf li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px; border: 1px solid var(--line); border-radius: 14px; }
+.ipdf img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex: none; }
+.ipdf__n { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; font-size: .92rem; }
+.ipdf__b { display: flex; gap: 6px; flex-wrap: wrap; }
+.ipdf__b .btn, .ipdf .btn { min-height: 44px; padding: 0 14px; }
+.ipdf__go { display: flex; gap: 10px; flex-wrap: wrap; }
+.qr { display: grid; place-items: center; padding: 16px; background: #fff; border-radius: 16px; width: fit-content; }
+.qr canvas { width: min(280px, 100%); height: auto; image-rendering: pixelated; }
