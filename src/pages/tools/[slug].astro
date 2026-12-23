@@ -19,6 +19,10 @@ import ChoreRota from '../../components/tools/ChoreRota.tsx';
 import KindAct from '../../components/tools/KindAct.tsx';
 import KindNote from '../../components/tools/KindNote.tsx';
 import GratitudeJar from '../../components/tools/GratitudeJar.tsx';
+import ImagePdf from '../../components/tools/ImagePdf.tsx';
+import ImageCompress from '../../components/tools/ImageCompress.tsx';
+import QrCode from '../../components/tools/QrCode.tsx';
+import WordCount from '../../components/tools/WordCount.tsx';
 import PinButton from '../../components/PinButton.tsx';
 import { TOOLS, MORE, type ToolDef } from '../../lib/tools';
 export function getStaticPaths() { return TOOLS.map((t) => ({ params: { slug: t.slug }, props: { t } })); }
@@ -59,6 +63,10 @@ const schema = [
       {t.slug === 'spin-the-wheel' && <Wheel client:load />}
       {t.slug === 'savings-goal-calculator' && <Savings client:load />}
       {t.slug === 'split-bill-calculator' && <SplitBill client:load />}
+      {t.slug === 'image-to-pdf' && <ImagePdf client:load />}
+      {t.slug === 'image-compressor' && <ImageCompress client:load />}
+      {t.slug === 'qr-code-generator' && <QrCode client:load />}
+      {t.slug === 'word-counter' && <WordCount client:load />}
       {t.slug === 'data-usage-estimator' && <DataEstimator client:load />}
     </section>
     <article class="tool-guide">

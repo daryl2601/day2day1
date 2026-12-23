@@ -1,10 +1,11 @@
 export interface ToolDef {
-  slug: string; name: string; short: string; icon: string; group: 'Say it right' | 'Food & home' | 'Kindness & joy' | 'Daily habits' | 'Daily fun' | 'Money & everyday';
+  slug: string; name: string; short: string; icon: string; group: 'Say it right' | 'Food & home' | 'Kindness & joy' | 'Daily habits' | 'Daily fun' | 'Money & everyday' | 'Files & documents';
   title: string; description: string; intro: string[]; steps: string[]; tips: string[]; faq: { q: string; a: string }[];
 }
 
 import { NEW_TOOLS, NEW_MORE } from './tools2';
-export const GROUPS: ToolDef['group'][] = ['Say it right', 'Food & home', 'Kindness & joy', 'Daily habits', 'Daily fun', 'Money & everyday'];
+import { FILE_TOOLS, FILE_MORE } from './tools3';
+export const GROUPS: ToolDef['group'][] = ['Say it right', 'Food & home', 'Kindness & joy', 'Daily habits', 'Daily fun', 'Money & everyday', 'Files & documents'];
 
 const BASE_TOOLS: ToolDef[] = [
   {
@@ -169,7 +170,7 @@ const BASE_TOOLS: ToolDef[] = [
   },
 ];
 
-export const TOOLS: ToolDef[] = [...NEW_TOOLS, ...BASE_TOOLS];
+export const TOOLS: ToolDef[] = [...NEW_TOOLS, ...FILE_TOOLS, ...BASE_TOOLS];
 
 export const bySlug = (s: string) => TOOLS.find((t) => t.slug === s);
 export const wordCount = (t: ToolDef) => [...t.intro, ...t.steps, ...t.tips, ...t.faq.flatMap((f) => [f.q, f.a]), ...(MORE[t.slug]?.p ?? [])].join(' ').split(/\s+/).length;
@@ -177,6 +178,7 @@ export const wordCount = (t: ToolDef) => [...t.intro, ...t.steps, ...t.tips, ...
 /** Extra guide copy so every tool page carries a full, useful explanation (400+ words in total). */
 export const MORE: Record<string, { h: string; p: string[] }> = {
   ...NEW_MORE,
+  ...FILE_MORE,
   'habit-tracker': { h: 'Why streaks work', p: ['Psychologists call it the goal-gradient effect: the closer we feel to a goal, the harder we try. A streak counter makes progress visible every single day, which keeps motivation alive long after the first week of enthusiasm has faded.', 'A tracker also gives you honest data. After a month you can see which habits you actually keep, at which time of day, and on which days you tend to slip. That is far more useful than guessing, and it lets you design a routine around your real life instead of an ideal one.'] },
   'pomodoro-timer': { h: 'Who the Pomodoro method suits', p: ['Students use it to revise without burning out. Developers and designers use it to protect deep work from messages and meetings. Writers use it to get words on the page. Anyone who finds big tasks intimidating can use it to start, because committing to only 25 minutes feels almost too easy to refuse.', 'The method also trains attention. Each session is a small rehearsal in doing one thing at a time, and over weeks that rehearsal makes it easier to focus even outside the timer.'] },
   'invoice-generator': { h: 'Invoice or receipt: which one do you need?', p: ['An invoice asks for payment. It lists what you delivered, the amount due and when you expect to be paid. A receipt confirms payment. It shows what was paid, when and how, and gives your customer proof of purchase. Many small businesses need both, and getting them right builds trust and helps with record keeping and tax time.', 'Clear documents also help you get paid faster. Clients are more likely to pay promptly when the amount, due date and payment method are obvious, and when the invoice looks professional and arrives straight after the work is done.'] },
