@@ -8,6 +8,7 @@ import Mood from '../components/Mood.tsx';
 import AuthCard from '../components/AuthCard.tsx';
 import SmartAdd from '../components/SmartAdd.tsx';
 import WishWall from '../components/WishWall.tsx';
+import ToolIcon from '../components/ToolIcon.tsx';
 import PinnedBar from '../components/PinnedBar.tsx';
 import { TOOLS } from '../lib/tools';
 import { ALL, postCover, catLabel } from '../lib/posts';
@@ -75,7 +76,7 @@ const year = new Date().getFullYear();
             <li class="tcard trend__card" style={`--i:${i}`}>
               <a href={`/tools/${t.slug}`}>
                 <span class="trend__rank" aria-hidden="true">{i + 1}</span>
-                <span class="trend__ic" aria-hidden="true">{t.icon}</span>
+                <span class="trend__ic" aria-hidden="true"><ToolIcon slug={t.slug} size={64} client:visible /></span>
                 <h3>{t.name}</h3>
                 <p>{t.short}</p>
                 <em>Try it free <span aria-hidden="true">→</span></em>

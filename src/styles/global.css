@@ -990,3 +990,31 @@ html.modal-open { overflow: hidden; }
 .trend__head h2 { overflow: visible; padding-right: .2em; max-width: 100%; overflow-wrap: anywhere; }
 .trend__head h2 em { display: inline-block; padding-right: .12em; }
 .trend, .homeblog { z-index: 2; }
+
+/* tool badges */
+.ti { display: inline-grid; place-items: center; position: relative; flex: none; border-radius: 28%; box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--hue) 70%, transparent), inset 0 -3px 0 rgb(0 0 0 / .12); transition: transform .3s; }
+.ti svg { display: block; overflow: visible; } .ti g, .ti rect, .ti path, .ti circle { transform-box: fill-box; transform-origin: center; }
+a:hover .ti, .ti:hover { transform: translateY(-2px) rotate(-3deg) scale(1.05); }
+.ti__lottie { position: absolute; inset: 0; border-radius: 28%; overflow: hidden; background: var(--hue); display: none; } .ti__lottie[data-on] { display: block; }
+.ti-pulse { animation: ti-pulse 2.4s ease-in-out infinite; } @keyframes ti-pulse { 50% { transform: scale(1.14); } }
+.ti-beat { animation: ti-beat 1.5s ease-in-out infinite; } @keyframes ti-beat { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.16); } 30% { transform: scale(.96); } 42% { transform: scale(1.1); } }
+.ti-bob { animation: ti-bob 2.2s ease-in-out infinite; } @keyframes ti-bob { 50% { transform: translateY(-2.5px); } }
+.ti-spin { animation: ti-rot 6s linear infinite; transform-origin: 32px 35px !important; transform-box: view-box !important; }
+.ti-spin-slow { animation: ti-rot 9s linear infinite; transform-origin: 32px 34px !important; transform-box: view-box !important; } @keyframes ti-rot { to { transform: rotate(360deg); } }
+.ti-draw { stroke-dasharray: 14; stroke-dashoffset: 14; animation: ti-draw 3s ease-in-out infinite; } @keyframes ti-draw { 0%, 10% { stroke-dashoffset: 14; } 35%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 14; } }
+.ti-flip { animation: ti-flip 3s ease-in-out infinite; } @keyframes ti-flip { 0%, 60%, 100% { transform: scaleY(1); } 70% { transform: scaleY(.1); } 80% { transform: scaleY(1); } }
+.ti-bar { transform-origin: bottom !important; animation: ti-bar 1.8s ease-in-out infinite; } @keyframes ti-bar { 50% { transform: scaleY(.6); } }
+.ti-type { stroke-dasharray: 20; animation: ti-type 3s ease-in-out infinite; } @keyframes ti-type { 0% { stroke-dashoffset: 20; } 40%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 20; } }
+.ti-twinkle { animation: ti-tw 2s ease-in-out infinite; } @keyframes ti-tw { 50% { transform: scale(1.3) rotate(20deg); opacity: .7; } }
+.ti-steam { stroke-dasharray: 12; animation: ti-steam 2.2s ease-in-out infinite; } @keyframes ti-steam { 0% { stroke-dashoffset: 12; opacity: 0; } 40% { opacity: 1; } 100% { stroke-dashoffset: -12; opacity: 0; } }
+.ti-sweep { transform-origin: 40px 14px !important; transform-box: view-box !important; animation: ti-sweep 2.4s ease-in-out infinite; } @keyframes ti-sweep { 50% { transform: rotate(-16deg); } }
+.ti-rise { animation: ti-rise 2.6s ease-in-out infinite; } @keyframes ti-rise { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-5px); } }
+.ti-float { animation: ti-float 3s ease-in-out infinite; } @keyframes ti-float { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-12px); opacity: 0; } }
+.ti-squeeze { animation: ti-sq 2.4s ease-in-out infinite; } @keyframes ti-sq { 50% { transform: scale(.74); } }
+.ti-scan { animation: ti-scan 2.2s ease-in-out infinite; } @keyframes ti-scan { 0%, 100% { transform: translateY(-14px); } 50% { transform: translateY(14px); } }
+.ti-hl { animation: ti-hl 3s ease-in-out infinite; } @keyframes ti-hl { 0% { width: 0; } 50%, 85% { width: 28px; } 100% { width: 0; } }
+.ti-split-l { animation: ti-sl 2.8s ease-in-out infinite; } .ti-split-r { animation: ti-sr 2.8s ease-in-out infinite; } @keyframes ti-sl { 50% { transform: translateX(-3px) rotate(-2deg); } } @keyframes ti-sr { 50% { transform: translateX(3px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .ti *, .ti { animation: none !important; transition: none !important; } .ti-draw, .ti-type { stroke-dashoffset: 0 !important; } .ti-hl { width: 28px !important; } }
+.tcard__ic, .tool-head__ic { background: none !important; border: 0 !important; box-shadow: none !important; width: auto !important; height: auto !important; }
+.trend__ic { line-height: 0; }
+.pinbar li a > span { line-height: 0; margin-bottom: 6px; }
