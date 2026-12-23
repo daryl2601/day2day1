@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { useGate } from '../../lib/gate';
+import GateNote from './GateNote';
+import { saveFile, listFiles, deleteFile, type SavedFile } from '../../lib/files';
 
 type Item = { id: number; file: File; url: string };
 type Page = { w: number; h: number; iw: number; ih: number; pad: number; jpg: Uint8Array };
@@ -47,6 +50,11 @@ export default function ImagePdf() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [out, setOut] = useState<{ url: string; kb: number } | null>(null);
+  const [name, setName] = useState('day2day-pictures');
+  const [lib, setLib] = useState<SavedFile[]>([]);
+  const gate = useGate();
+  const refresh = () => listFiles().then(setLib).catch(() => {});
+  useEffect(() => { refresh(); }, []);
   const urls = useRef<string[]>([]);
   useEffect(() => () => { urls.current.forEach(URL.revokeObjectURL); }, []);
 
@@ -61,7 +69,9 @@ export default function ImagePdf() {
   const drop = (id: number) => { setItems((a) => a.filter((x) => x.id !== id)); setOut(null); };
 
   const make = async () => {
-    if (!items.length) return; setBusy(true); setMsg(''); setOut(null);
+    if (!items.length) return;
+    if (!gate.canUse) { setMsg('Your free try is used. Sign up free to make more PDFs.'); return; }
+    setBusy(true); setMsg(''); setOut(null);
     try {
       const pages: Page[] = [];
       for (const it of items) {
@@ -70,7 +80,11 @@ export default function ImagePdf() {
         pages.push({ w: Math.round(w), h: Math.round(h), iw: j.w, ih: j.h, pad: margin && fixed ? 28 : 0, jpg: j.jpg });
       }
       const blob = buildPdf(pages);
-      setOut({ url: URL.createObjectURL(blob), kb: Math.round(blob.size / 1024) });
+      const url = URL.createObjectURL(blob); urls.current.push(url);
+      setOut({ url, kb: Math.round(blob.size / 1024) });
+      gate.consume();
+      const clean = (name.trim() || 'day2day-pictures').replace(/[^\w\- ]+/g, '').slice(0, 60) || 'day2day-pictures';
+      try { await saveFile({ id: `${Date.now()}`, name: `${clean}.pdf`, created: Date.now(), size: blob.size, blob }); refresh(); } catch { /* storage full or blocked: the download still works */ }
     } catch { setMsg('Could not read one of the pictures. Try removing it and run again.'); }
     setBusy(false);
   };
@@ -93,12 +107,39 @@ export default function ImagePdf() {
         {[['a4', 'A4'], ['letter', 'Letter'], ['fit', 'Fit picture']].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={size === k} aria-pressed={size === k} onClick={() => { setSize(k); setOut(null); }}>{l}</button>)}
       </div>
       <label className="tl__field" style={{ gridAutoFlow: 'column', justifyContent: 'start', alignItems: 'center' }}><input type="checkbox" checked={margin} onChange={(e) => { setMargin(e.target.checked); setOut(null); }} /><span>Leave a small margin on A4 and Letter</span></label>
+      <label className="tl__field"><span>File name</span><input className="input" type="text" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <GateNote gate={gate} />
       <div className="ipdf__go">
-        <button type="button" className="btn" onClick={make} disabled={!items.length || busy}>{busy ? 'Making your PDF…' : `Make PDF${items.length ? ` (${items.length} page${items.length > 1 ? 's' : ''})` : ''}`}</button>
-        {out && <a className="btn btn--ghost" href={out.url} download="day2day-pictures.pdf">Download PDF ({out.kb} KB)</a>}
+        <button type="button" className="btn" onClick={make} disabled={!items.length || busy || !gate.canUse}>{busy ? 'Making your PDF…' : `Make PDF${items.length ? ` (${items.length} page${items.length > 1 ? 's' : ''})` : ''}`}</button>
+        {out && <a className="btn btn--ghost" href={out.url} download={`${(name.trim() || 'day2day-pictures').replace(/[^\w\- ]+/g, '')}.pdf`}>Download PDF ({out.kb} KB)</a>}
       </div>
       {msg && <p className="tl__sub" role="status">{msg}</p>}
+      {lib.length > 0 && <section className="lib" aria-label="Your saved PDFs">
+        <h3>Your saved PDFs</h3>
+        <p className="tl__sub">Kept on this device, so they are here when you come back. Clearing your browser data removes them, so download the ones you need.</p>
+        <ul className="ipdf">
+          {lib.map((f) => <LibRow key={f.id} f={f} onDelete={async () => { await deleteFile(f.id); refresh(); }} />)}
+        </ul>
+      </section>}
       <p className="tl__sub">Your pictures never leave this device. The PDF is built right here in your browser.</p>
     </div>
+  );
+}
+
+function LibRow({ f, onDelete }: { f: SavedFile; onDelete: () => void }) {
+  const [url, setUrl] = useState('');
+  useEffect(() => { const u = URL.createObjectURL(f.blob); setUrl(u); return () => URL.revokeObjectURL(u); }, [f]);
+  const file = () => new File([f.blob], f.name, { type: 'application/pdf' });
+  const canShare = typeof navigator !== 'undefined' && 'canShare' in navigator && (() => { try { return navigator.canShare({ files: [file()] }); } catch { return false; } })();
+  return (
+    <li>
+      <span className="ipdf__n"><b>{f.name}</b><br />{new Date(f.created).toLocaleDateString()} · {Math.max(1, Math.round(f.size / 1024))} KB</span>
+      <span className="ipdf__b">
+        {url && <a className="btn btn--ghost" href={url} download={f.name}>Download</a>}
+        {url && <a className="btn btn--ghost" href={url} target="_blank" rel="noopener">Open</a>}
+        {canShare && <button type="button" className="btn btn--ghost" onClick={() => navigator.share({ files: [file()], title: f.name }).catch(() => {})}>Share</button>}
+        <button type="button" className="btn btn--ghost" onClick={onDelete} aria-label={`Delete ${f.name}`}>Delete</button>
+      </span>
+    </li>
   );
 }

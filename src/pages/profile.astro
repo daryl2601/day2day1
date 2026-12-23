@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import ProfileEditor from '../components/ProfileEditor.tsx';
+---
+<Base title="Your profile · day2day" description="Set up your day2day profile." sky={0.3} noindex>
+  <main id="main" class="wrap page-doc">
+    <h1 class="display">Make it <em>yours</em></h1>
+    <ProfileEditor client:load />
+  </main>
+</Base>

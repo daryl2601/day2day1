@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useGate } from '../../lib/gate';
+import GateNote from './GateNote';
 
 type Row = { id: number; name: string; before: number; after: number; url: string; w: number; h: number; ext: string };
 let uid = 0;
@@ -11,6 +13,7 @@ export default function ImageCompress() {
   const [fmt, setFmt] = useState<'image/jpeg' | 'image/webp'>('image/jpeg');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const gate = useGate();
   const urls = useRef<string[]>([]);
   const files = useRef<File[]>([]);
   useEffect(() => () => { urls.current.forEach(URL.revokeObjectURL); }, []);
@@ -33,12 +36,13 @@ export default function ImageCompress() {
     }
     setRows(next); setBusy(false);
   };
-  const pick = (fl: FileList | null) => { if (!fl) return; files.current = Array.from(fl).filter((f) => f.type.startsWith('image/')).slice(0, 20); run(files.current); };
+  const pick = (fl: FileList | null) => { if (!fl) return; if (!gate.canUse) { setMsg('Your free try is used. Sign up free to shrink more pictures.'); return; } gate.consume(); files.current = Array.from(fl).filter((f) => f.type.startsWith('image/')).slice(0, 20); run(files.current); };
   const again = (mx: number, qq: number, ff: typeof fmt) => { setMax(mx); setQ(qq); setFmt(ff); if (files.current.length) run(files.current, mx, qq, ff); };
 
   return (
     <div className="tl">
-      <label className="tl__field"><span>Choose pictures (up to 20)</span><input className="input" type="file" accept="image/*" multiple onChange={(e) => { pick(e.target.files); }} /></label>
+      <GateNote gate={gate} />
+      <label className="tl__field"><span>Choose pictures (up to 20)</span><input className="input" type="file" disabled={!gate.canUse && !rows.length} accept="image/*" multiple onChange={(e) => { pick(e.target.files); }} /></label>
       <div className="tl__grid">
         <label className="tl__field"><span>Longest side</span>
           <select className="input" value={max} onChange={(e) => again(Number(e.target.value), q, fmt)}>

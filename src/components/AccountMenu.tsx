@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { applyPrefs, AVATARS } from '../lib/prefs';
 
 /** Top-bar profile: shows who is signed in and lets them sign out from any page. */
 export default function AccountMenu() {
@@ -11,7 +12,7 @@ export default function AccountMenu() {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    supabase.auth.getSession().then(({ data }) => { setSession(data.session); applyPrefs((data.session?.user.user_metadata ?? {}) as { accent?: string }); });
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
@@ -35,13 +36,14 @@ export default function AccountMenu() {
   return (
     <div className="acct" ref={box}>
       <button className="acct__btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span className="acct__av" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
+        <span className="acct__av" style={{ background: (session.user.user_metadata?.avatar as string) || AVATARS[0] }} aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
         <span className="acct__nm">{name}</span>
       </button>
       {open && (
         <div className="acct__menu" role="menu">
           <p className="acct__who">Signed in as<br /><b>{email}</b></p>
           <a role="menuitem" href="/today">My day</a>
+          <a role="menuitem" href="/profile">My profile</a>
           <button role="menuitem" disabled={busy} onClick={async () => { setBusy(true); await supabase?.auth.signOut(); }}>
             {busy ? 'Signing out…' : 'Sign out'}
           </button>
