@@ -1060,3 +1060,16 @@ html[data-theme='light'] .genie__bubble, html[data-theme='light'] .gchat { color
 .theme-sw .sun { display: none; } html[data-theme='light'] .theme-sw .sun { display: block; } html[data-theme='light'] .theme-sw .moon { display: none; }
 @media (prefers-reduced-motion: reduce) { .theme-sw { transition: none; } .theme-sw:hover { transform: none; } }
 html.theme-fade, html.theme-fade * { transition: background-color .25s, color .25s, border-color .25s !important; }
+
+/* light theme: surfaces that were hard-coded dark */
+html[data-theme='light'] .foot { background: linear-gradient(180deg, transparent, rgb(255 255 255 / .75) 30%); }
+html[data-theme='light'] .foot li a, html[data-theme='light'] .foot__about, html[data-theme='light'] .foot__about a { color: var(--ink); }
+html[data-theme='light'] .foot h4, html[data-theme='light'] .foot__base { color: rgb(20 16 42 / .72); }
+html[data-theme='light'] .foot a { text-decoration-color: rgb(20 16 42 / .4); }
+html[data-theme='light'] .wordmark text { fill: rgb(20 16 42 / .07); stroke: rgb(20 16 42 / .3); }
+html[data-theme='light'] .welcome { background: rgb(244 242 250 / .78); }
+html[data-theme='light'] .lead__box { background: linear-gradient(160deg, #ffffff, #efe9fb); border-color: rgb(20 16 42 / .16); box-shadow: 0 30px 80px -20px rgb(20 16 42 / .35); }
+html[data-theme='light'] .lead__x { background: rgb(20 16 42 / .08); }
+html[data-theme='light'] .lead__perks li::before { color: var(--ok); }
+html[data-theme='light'] .gchat, html[data-theme='light'] .sg { background: rgb(255 255 255 / .97); border-color: rgb(20 16 42 / .16); }
+html[data-theme='light'] .tl__code, html[data-theme='light'] .seg, html[data-theme='light'] .stats > div, html[data-theme='light'] .owe li { background: rgb(20 16 42 / .06); }
