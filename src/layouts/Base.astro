@@ -1,6 +1,7 @@
 ---
 import Genie from '../components/Genie.tsx';
 import AccountMenu from '../components/AccountMenu.tsx';
+import ThemeToggle from '../components/ThemeToggle.tsx';
 import SeasonGreeting from '../components/SeasonGreeting.tsx';
 import LeadPopup from '../components/LeadPopup.tsx';
 import '@fontsource-variable/bricolage-grotesque';
@@ -55,6 +56,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <!doctype html>
 <html lang="en">
   <head>
+    <script is:inline>try{var t=localStorage.getItem('d2d-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
     <script is:inline>try{var a={amber:'#ffc27a',coral:'#ff9a8a',mint:'#7dffb2',sky:'#8ec8ff',lilac:'#c9a8ff',lemon:'#f2ff7a'},p=JSON.parse(localStorage.getItem('d2d-prefs-v1')||'{}');if(a[p.accent])document.documentElement.style.setProperty('--accent',a[p.accent])}catch(e){}</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -96,6 +98,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             </a>
           ))}
           <i class="pill-nav__sep" aria-hidden="true"></i>
+          <ThemeToggle client:load />
           <AccountMenu client:load />
         </nav>
       </header>
