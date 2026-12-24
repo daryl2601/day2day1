@@ -24,9 +24,9 @@ export default function AskDayo({ task, label, topic, goal, tone, onPick, pickLa
   return (
     <div className="askdayo">
       <button type="button" className="btn btn--ghost" onClick={run} disabled={busy}>{busy ? 'Dayo is thinking…' : `✨ ${label}`}</button>
-      {signed === false && !msg && <small className="hint">Free account needed for Dayo’s help. <a href="/login">Sign in</a></small>}
+      {signed === false && !msg && <small className="hint">Free account needed for Dayo’s help. <a href="/login/">Sign in</a></small>}
       <div aria-live="polite">
-        {msg && <p className="hint">{msg} {msg.startsWith('Sign in') && <a href="/login">Sign in</a>}</p>}
+        {msg && <p className="hint">{msg} {msg.startsWith('Sign in') && <a href="/login/">Sign in</a>}</p>}
         {items.length > 0 && <ul className="askdayo__list">{items.map((t, i) => <li key={i}><span>{t}</span><button type="button" className="chip" onClick={() => (onPick ? onPick(t) : navigator.clipboard?.writeText(t).then(() => setMsg('Copied.')).catch(() => setMsg('Select the text and copy it.')))}>{onPick ? pickLabel : 'Copy'}</button></li>)}</ul>}
       </div>
     </div>

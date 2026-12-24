@@ -225,7 +225,7 @@ export default function Genie() {
             ))}
             {busy && <div className="gmsg gmsg--dayo"><p className="genie__think" role="status">Dayo is thinking<span>.</span><span>.</span><span>.</span></p></div>}
             {!busy && msgs[lastIdx]?.role === 'dayo' && msgs[lastIdx].quick && msgs[lastIdx].quick!.length > 0 && !msgs[lastIdx].care && (
-              <div className="gchat__quick">{msgs[lastIdx].quick!.map((q, k) => <button key={k} className="chip" onClick={() => (/sign me in/i.test(q) ? (window.location.href = '/login') : send(q))}>{q}</button>)}</div>
+              <div className="gchat__quick">{msgs[lastIdx].quick!.map((q, k) => <button key={k} className="chip" onClick={() => (/sign me in/i.test(q) ? (window.location.href = '/login/') : send(q))}>{q}</button>)}</div>
             )}
             {notice && <p className="hint">{notice}</p>}
           </div>
@@ -234,7 +234,7 @@ export default function Genie() {
             <button className="btn" type="submit" disabled={busy || !text.trim()}>Send</button>
           </form>
           <footer className="gchat__foot">
-            {signedIn ? <label><input type="checkbox" checked={search} onChange={(e) => setSearch(e.target.checked)} /> Check what’s current online</label> : <span><a href="/login">Sign in</a> for the full AI that thinks with you and checks what’s trending.</span>}
+            {signedIn ? <label><input type="checkbox" checked={search} onChange={(e) => setSearch(e.target.checked)} /> Check what’s current online</label> : <span><a href="/login/">Sign in</a> for the full AI that thinks with you and checks what’s trending.</span>}
             <button className="linkbtn" onClick={rest}>Rest for today</button>
           </footer>
         </section>

@@ -50,7 +50,7 @@ export default function ResetPassword() {
           <div className="envelope" aria-hidden="true">⏳</div>
           <h3>This link has expired</h3>
           <p className="auth__sub">{isConfigured ? 'Reset links work once and only for a short while. Ask for a fresh one.' : 'Accounts are not switched on yet (Supabase keys missing).'}</p>
-          <a className="btn" href="/login?forgot=1">Request a new link</a>
+          <a className="btn" href="/login/?forgot=1">Request a new link</a>
         </div>
       )}
 
@@ -82,7 +82,7 @@ export default function ResetPassword() {
           <div className="envelope" aria-hidden="true">✅</div>
           <h3>Password updated</h3>
           <p className="auth__sub">You can log in with your new password now.</p>
-          <a className="btn" href="/login">Go to log in</a>
+          <a className="btn" href="/login/">Go to log in</a>
         </div>
       )}
     </div>

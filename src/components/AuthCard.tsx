@@ -110,7 +110,7 @@ export default function AuthCard({ initial = 'signup' as Mode }: { initial?: Mod
           <div className="envelope" aria-hidden="true">🌅</div>
           <h3>You’re in</h3>
           <p className="auth__sub">Signed in as <b>{session.user.email}</b>. Your day syncs across devices and the AI planner is unlocked.</p>
-          <a className="btn" href="/today">Open my day →</a>
+          <a className="btn" href="/today/">Open my day →</a>
           <button className="btn btn--ghost" onClick={() => supabase?.auth.signOut()}>Sign out</button>
         </div>
       </div>
@@ -211,7 +211,7 @@ export default function AuthCard({ initial = 'signup' as Mode }: { initial?: Mod
         {mode === 'forgot' ? (
           <p className="fine"><button type="button" className="linkbtn" onClick={() => switchMode('login')}>← Back to log in</button></p>
         ) : (
-          <p className="fine">By continuing you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+          <p className="fine">By continuing you agree to our <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy Policy</a>.</p>
         )}
       </form>
     </div>

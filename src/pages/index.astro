@@ -74,7 +74,7 @@ const year = new Date().getFullYear();
         <ol class="trend__rail" role="list">
           {TREND.map((t, i) => (
             <li class="tcard trend__card" style={`--i:${i}`}>
-              <a href={`/tools/${t.slug}`}>
+              <a href={`/tools/${t.slug}/`}>
                 <span class="trend__rank" aria-hidden="true">{i + 1}</span>
                 <span class="trend__ic" aria-hidden="true"><ToolIcon slug={t.slug} size={64} client:visible /></span>
                 <h3>{t.name}</h3>
@@ -84,7 +84,7 @@ const year = new Date().getFullYear();
             </li>
           ))}
         </ol>
-        <div class="trend__more"><a class="btn" href="/tools">See all {TOOLS.length} tools</a><a class="btn btn--ghost" href="/blog">Read the blog</a></div>
+        <div class="trend__more"><a class="btn" href="/tools/">See all {TOOLS.length} tools</a><a class="btn btn--ghost" href="/blog/">Read the blog</a></div>
       </div>
     </section>
 
@@ -184,7 +184,7 @@ const year = new Date().getFullYear();
           <article class="glass tile spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">⏱️</div><h3>Focus timer</h3><p>Deep-work blocks and real breaks.</p></div></article>
           <article class="glass tile spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">🧾</div><h3>Money diary</h3><p>Spending, bills and goals in plain colours.</p></div></article>
           <article class="glass tile tile--wide spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">🗒️</div><h3>Notes &amp; lists</h3><p>Fast capture, shared lists for the household, nothing to set up.</p></div></article>
-          <article class="glass tile spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">🌦️</div><h3>Day at a glance</h3><p>Live weather, air, sunrise and a plan that fits, on <a href="/today">My day</a>.</p></div></article>
+          <article class="glass tile spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">🌦️</div><h3>Day at a glance</h3><p>Live weather, air, sunrise and a plan that fits, on <a href="/today/">My day</a>.</p></div></article>
           <article class="glass tile spot"><span class="tag">Later</span><div><div class="tile__icon">🤝</div><h3>Shared days</h3><p>Plan with family, friends or flatmates.</p></div></article>
           <article class="glass tile spot"><span class="tag">Later</span><div><div class="tile__icon">📴</div><h3>Offline-first</h3><p>Built for patchy data and low-end phones.</p></div></article>
         </div>
@@ -211,10 +211,10 @@ const year = new Date().getFullYear();
         <!-- BLOG -->
     <section class="homeblog" id="blog" aria-labelledby="hb-h">
       <div class="wrap">
-        <div class="trend__head"><h2 id="hb-h" class="display">Fresh from the <em>blog</em></h2><a class="btn" href="/blog">All articles <span class="arrow" aria-hidden="true">→</span></a></div>
+        <div class="trend__head"><h2 id="hb-h" class="display">Fresh from the <em>blog</em></h2><a class="btn" href="/blog/">All articles <span class="arrow" aria-hidden="true">→</span></a></div>
         <ul class="hb__grid">
           {latest.map((p) => (
-            <li class="hb__card"><a href={`/blog/${p.slug}`}>
+            <li class="hb__card"><a href={`/blog/${p.slug}/`}>
               <img src={postCover(p)} alt="" width="640" height="360" loading="lazy" decoding="async" />
               <span class="hb__cat">{catLabel(p.category)}</span>
               <h3>{p.title}</h3>
@@ -252,9 +252,9 @@ const year = new Date().getFullYear();
           <p class="socials"><a href="https://instagram.com/day2dayfun" target="_blank" rel="noopener noreferrer me">Instagram</a> · <a href="https://x.com/day2dayfun" target="_blank" rel="noopener noreferrer me">X</a> · <a href="https://tiktok.com/@day2dayfun" target="_blank" rel="noopener noreferrer me">TikTok</a> <small>@day2dayfun</small></p>
         </div>
         <div><h4>Toolkit</h4><ul><li><a href="#rituals">Habits</a></li><li><a href="#focus">Focus</a></li><li><a href="#money">Money</a></li><li><a href="#notes">Lists</a></li><li><a href="#mood">Mood</a></li></ul></div>
-        <div><h4>Account</h4><ul><li><a href="#join">Sign up</a></li><li><a href="/login">Log in</a></li><li><a href="/login?forgot=1">Reset password</a></li></ul></div>
-        <div><h4>Learn</h4><ul><li><a href="/about">About</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/tools">Free tools</a></li><li><a href="/faq">FAQ</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/contact">Contact</a></li></ul></div>
-        <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/cookies">Cookies</a></li><li><a href="/accessibility">Accessibility</a></li></ul></div>
+        <div><h4>Account</h4><ul><li><a href="#join">Sign up</a></li><li><a href="/login/">Log in</a></li><li><a href="/login/?forgot=1">Reset password</a></li></ul></div>
+        <div><h4>Learn</h4><ul><li><a href="/about/">About</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/tools/">Free tools</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/blog/">Blog</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+        <div><h4>Legal</h4><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/cookies/">Cookies</a></li><li><a href="/accessibility/">Accessibility</a></li></ul></div>
       </div>
       <svg class="wordmark" viewBox="0 0 1000 345" role="presentation" aria-hidden="true" focusable="false">
         <defs><linearGradient id="wmFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34" /><stop offset=".8" stop-color="#fff" stop-opacity="0" /></linearGradient></defs>

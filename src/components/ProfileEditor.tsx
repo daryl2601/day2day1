@@ -31,7 +31,7 @@ export default function ProfileEditor() {
   if (!ready) return <p className="auth__sub" role="status">Loading your profile…</p>;
   if (!isConfigured || !session) return (
     <div className="glass auth"><h3>Log in to set up your profile</h3><p className="auth__sub">A free account lets you pick your name, colours and interests, and keeps them on every device.</p>
-      <div className="gate__go"><a className="btn" href="/login">Log in</a><a className="btn btn--ghost" href="/#join">Sign up free</a></div></div>
+      <div className="gate__go"><a className="btn" href="/login/">Log in</a><a className="btn btn--ghost" href="/#join">Sign up free</a></div></div>
   );
   const initial = (p.name || 'You').slice(0, 1).toUpperCase();
   return (
@@ -51,7 +51,7 @@ export default function ProfileEditor() {
         <div className="swatches">{ACCENTS.map((a) => <button type="button" key={a.id} className="swatch" style={{ background: a.hex }} aria-label={a.label} aria-pressed={p.accent === a.id} onClick={() => set('accent', a.id)} />)}</div></fieldset>
       <fieldset className="profile__set"><legend>What are you here for? (up to 8)</legend>
         <div className="chips">{INTERESTS.map((i) => <button type="button" key={i} className={`chip${p.interests.includes(i) ? ' is-on' : ''}`} aria-pressed={p.interests.includes(i)} onClick={() => toggle(i)}>{i}</button>)}</div></fieldset>
-      <div className="profile__go"><button className="btn" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button><a className="btn btn--ghost" href="/tools">Browse tools</a></div>
+      <div className="profile__go"><button className="btn" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button><a className="btn btn--ghost" href="/tools/">Browse tools</a></div>
       {note && <p className="tl__sub" role="status">{note}</p>}
       <p className="tl__sub">Signed in as {session.user.email}</p>
     </form>
