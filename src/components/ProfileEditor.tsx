@@ -10,8 +10,11 @@ export default function ProfileEditor() {
   const [p, setP] = useState<Prefs>(DEFAULTS);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [theme, setTheme] = useState<'auto' | 'light' | 'dark'>('auto');
 
   useEffect(() => {
+    const local0 = readPrefs(); setP(local0);
+    try { const t = localStorage.getItem('d2d-theme'); if (t === 'light' || t === 'dark') setTheme(t); } catch {}
     if (!supabase) { setReady(true); return; }
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session); setReady(true);
@@ -24,15 +27,19 @@ export default function ProfileEditor() {
   const toggle = (i: string) => set('interests', p.interests.includes(i) ? p.interests.filter((x) => x !== i) : [...p.interests, i].slice(0, 8));
   const save = async () => {
     setBusy(true); setNote(''); writePrefs(p);
+    if (!session || !supabase) { setBusy(false); setNote('Saved on this device. Create a free account to keep your look on every device.'); return; }
     const { error } = await supabase!.auth.updateUser({ data: { name: p.name.trim(), tagline: p.tagline.trim(), city: p.city.trim(), avatar: p.avatar, accent: p.accent, interests: p.interests } });
     setBusy(false); setNote(error ? 'Saved on this device, but we could not reach your account. Try again.' : 'Saved. Your look follows you to every device.');
   };
 
   if (!ready) return <p className="auth__sub" role="status">Loading your profile…</p>;
-  if (!isConfigured || !session) return (
-    <div className="glass auth"><h3>Log in to set up your profile</h3><p className="auth__sub">A free account lets you pick your name, colours and interests, and keeps them on every device.</p>
-      <div className="gate__go"><a className="btn" href="/login/">Log in</a><a className="btn btn--ghost" href="/#join">Sign up free</a></div></div>
-  );
+  const pickTheme = (t: 'auto' | 'light' | 'dark') => {
+    setTheme(t);
+    try { t === 'auto' ? localStorage.removeItem('d2d-theme') : localStorage.setItem('d2d-theme', t); } catch {}
+    const eff = t === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t;
+    document.documentElement.dataset.theme = eff;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', eff === 'light' ? '#f4f2fa' : '#07050f');
+  };
   const initial = (p.name || 'You').slice(0, 1).toUpperCase();
   return (
     <form className="glass profile" onSubmit={(e) => { e.preventDefault(); save(); }}>
@@ -49,11 +56,13 @@ export default function ProfileEditor() {
         <div className="swatches">{AVATARS.map((c) => <button type="button" key={c} className="swatch" style={{ background: c }} aria-label={`Avatar colour ${c}`} aria-pressed={p.avatar === c} onClick={() => set('avatar', c)} />)}</div></fieldset>
       <fieldset className="profile__set"><legend>Site accent colour</legend>
         <div className="swatches">{ACCENTS.map((a) => <button type="button" key={a.id} className="swatch" style={{ background: a.hex }} aria-label={a.label} aria-pressed={p.accent === a.id} onClick={() => set('accent', a.id)} />)}</div></fieldset>
+      <fieldset className="profile__set"><legend>Look</legend>
+        <div className="seg" role="group" aria-label="Colour mode">{(['auto', 'light', 'dark'] as const).map((t) => <button type="button" key={t} className={theme === t ? 'is-on' : ''} aria-pressed={theme === t} onClick={() => pickTheme(t)}>{t === 'auto' ? 'Match my device' : t === 'light' ? 'Light' : 'Dark'}</button>)}</div></fieldset>
       <fieldset className="profile__set"><legend>What are you here for? (up to 8)</legend>
         <div className="chips">{INTERESTS.map((i) => <button type="button" key={i} className={`chip${p.interests.includes(i) ? ' is-on' : ''}`} aria-pressed={p.interests.includes(i)} onClick={() => toggle(i)}>{i}</button>)}</div></fieldset>
       <div className="profile__go"><button className="btn" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button><a className="btn btn--ghost" href="/tools/">Browse tools</a></div>
       {note && <p className="tl__sub" role="status">{note}</p>}
-      <p className="tl__sub">Signed in as {session.user.email}</p>
+      <p className="tl__sub">{session ? `Signed in as ${session.user.email}` : <>You are not logged in, so changes stay on this device. <a href="/#join">Create a free account</a> to keep them everywhere.</>}</p>
     </form>
   );
 }

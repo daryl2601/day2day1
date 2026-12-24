@@ -1,9 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { GREET } from '../lib/lottie';
 import { occasionFor, occasionById, type Occasion, type Theme } from '../lib/seasons';
 
 /** Small designed scene per occasion. Pure SVG, decorative. */
 function Art({ theme }: { theme: Theme }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [lot, setLot] = useState(GREET.has(theme));
+  useEffect(() => {
+    if (!GREET.has(theme) || !host.current) return;
+    let anim: { destroy: () => void } | undefined, dead = false;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    import('lottie-web/build/player/lottie_light').then((m) => {
+      if (dead || !host.current) return;
+      const a = m.default.loadAnimation({ container: host.current, renderer: 'svg', loop: !reduce, autoplay: !reduce, path: `/lottie/greet-${theme}.json` });
+      a.addEventListener('data_failed', () => setLot(false));
+      anim = a;
+    }).catch(() => setLot(false));
+    return () => { dead = true; anim?.destroy(); };
+  }, [theme]);
+  if (lot) return <div className="sg__art sg__lottie" ref={host} aria-hidden="true" />;
+  return <SvgArt theme={theme} />;
+}
+function SvgArt({ theme }: { theme: Theme }) {
   const stars = [[30, 24], [210, 18], [150, 40], [60, 70], [236, 66]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 2 ? 1.6 : 2.4} fill="#fff" opacity=".85" className="sg__tw" style={{ animationDelay: `${i * 0.4}s` }} />);
   const frame = (bg: [string, string], body: JSX.Element) => (
     <svg viewBox="0 0 260 150" className="sg__art" aria-hidden="true" focusable="false">
@@ -12,7 +31,18 @@ function Art({ theme }: { theme: Theme }) {
     </svg>
   );
   switch (theme) {
-    case 'christmas': return frame(['#7a0f2a', '#1c3b2e'], <g><path d="M130 30l34 44h-20l30 36h-28l24 28h-80l24-28h-28l30-36h-20z" fill="#2f8f5b" /><rect x="124" y="136" width="12" height="10" fill="#7a4a21" /><circle cx="116" cy="82" r="4" fill="#ffd166" /><circle cx="146" cy="104" r="4" fill="#ff5d73" /><circle cx="124" cy="116" r="4" fill="#6fd3ff" /><path d="M130 14l4 10 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z" fill="#ffd166" /></g>);
+    case 'christmas': return frame(['#7a0f2a', '#12342a'], <g>
+      {[[40, 20], [95, 12], [205, 30], [235, 14], [20, 70], [245, 84], [70, 44], [190, 8]].map(([x, y], i) => <circle key={`s${i}`} cx={x} cy={y} r={1.8 + (i % 3) * .7} fill="#fff" className="sg__tw" style={{ animationDelay: `${i * .35}s` }} />)}
+      <ellipse cx="130" cy="146" rx="96" ry="9" fill="#fff" opacity=".9" />
+      <rect x="121" y="118" width="18" height="26" rx="3" fill="#6b3f22" />
+      <path d="M130 22 L168 66 H150 L180 100 H158 L194 128 H66 L102 100 H80 L110 66 H92 Z" fill="#1f7a4d" />
+      <path d="M130 22 L150 66 H110 Z M110 66 L158 100 H102 Z" fill="#2fa86b" opacity=".55" />
+      <path d="M92 66 Q130 82 168 66 M80 100 Q130 118 180 100 M66 128 Q130 148 194 128" stroke="#ffd166" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeDasharray="1 7" />
+      <path d="M130 8 l4.4 9.6 10.4 1.2 -7.8 7 2.2 10.2 -9.2 -5.2 -9.2 5.2 2.2 -10.2 -7.8 -7 10.4 -1.2z" fill="#ffd166" className="sg__tw" />
+      {[[112, 56, '#ff5d73'], [150, 78, '#6fd3ff'], [104, 104, '#ffd166'], [158, 112, '#ff5d73'], [130, 90, '#fff4cf'], [84, 124, '#6fd3ff'], [176, 126, '#ffd166']].map(([x, y, c], i) => <circle key={`o${i}`} cx={x as number} cy={y as number} r="5" fill={c as string} className="sg__tw" style={{ animationDelay: `${i * .28}s` }} />)}
+      <rect x="40" y="124" width="26" height="22" rx="3" fill="#ff5d73" /><rect x="50" y="124" width="6" height="22" fill="#ffd166" /><path d="M53 124c-8-10-14-2-6 0zM53 124c8-10 14-2 6 0z" fill="#ffd166" />
+      <rect x="198" y="130" width="22" height="16" rx="3" fill="#6fd3ff" /><rect x="206" y="130" width="6" height="16" fill="#fff" />
+    </g>);
     case 'newyear': return frame(['#1b1646', '#5b2a86'], <g stroke="#ffd166" strokeWidth="3" strokeLinecap="round">{[[80, 70, '#ffd166'], [170, 60, '#ff7aa8'], [125, 100, '#6fd3ff']].map(([x, y, c], i) => <g key={i} stroke={c as string} transform={`translate(${x} ${y})`}>{Array.from({ length: 10 }, (_, k) => <line key={k} x1="0" y1="-8" x2="0" y2="-26" transform={`rotate(${k * 36})`} />)}</g>)}</g>);
     case 'eid': case 'ramadan': return frame(['#0e2a47', '#1f6f6b'], <g><path d="M150 34a42 42 0 1 0 22 70a34 34 0 1 1-22-70z" fill="#ffd166" /><path d="M176 56l4 9 10 1-8 7 3 10-9-5-9 5 3-10-8-7 10-1z" fill="#fff4cf" /><path d="M60 100h30l-4 34H64z" fill="#ffb066" /><rect x="68" y="92" width="14" height="8" rx="2" fill="#ffd166" /><circle cx="75" cy="118" r="7" fill="#fff4cf" opacity=".85" /></g>);
     case 'easter': return frame(['#8bd3c7', '#f7c6e0'], <g><ellipse cx="90" cy="96" rx="26" ry="34" fill="#fff4cf" /><path d="M66 90q12 12 24 0t24 0" stroke="#ff7aa8" strokeWidth="5" fill="none" /><path d="M66 106q12 12 24 0t24 0" stroke="#6fd3ff" strokeWidth="5" fill="none" /><ellipse cx="172" cy="104" rx="22" ry="30" fill="#ffd166" /><circle cx="172" cy="96" r="5" fill="#ff7aa8" /><circle cx="162" cy="112" r="4" fill="#7ad9a7" /><circle cx="182" cy="114" r="4" fill="#6fa8ff" /></g>);
