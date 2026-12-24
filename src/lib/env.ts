@@ -20,6 +20,34 @@ const get = <T>(k: string): T | null => { try { const r = sessionStorage.getItem
 const put = (k: string, data: unknown, mins: number) => { try { sessionStorage.setItem(k, JSON.stringify({ exp: Date.now() + mins * 60000, data })); } catch {} };
 
 /* ---------- where ---------- */
+/** "Africa/Lagos" -> "Lagos". Returns null for zones that name no city (UTC, Etc/GMT+1...). */
+export function cityFromZone(tz: string | undefined | null): string | null {
+  if (!tz || !tz.includes('/') || /^(Etc|SystemV)\//.test(tz)) return null;
+  const c = tz.split('/').pop()!.replace(/_/g, ' ');
+  return c.length > 1 ? c : null;
+}
+/** The person's own device time zone, e.g. "Africa/Lagos". */
+export const deviceZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch { return null; } };
+/** A first guess from the device time zone alone: no IP lookup, no permission prompt. Only trusted when the geocoder agrees on the zone. */
+export async function zonePlace(tz = deviceZone()): Promise<Place | null> {
+  const name = cityFromZone(tz);
+  if (!name) return null;
+  try {
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&name=${encodeURIComponent(name)}`);
+    const hit = ((await r.json()).results ?? []).find((x: { timezone?: string }) => x.timezone === tz);
+    if (!hit) return null;
+    return { city: hit.name, region: hit.admin1, country: hit.country, timezone: hit.timezone, lat: Math.round(hit.latitude * 100) / 100, lon: Math.round(hit.longitude * 100) / 100, precise: false };
+  } catch { return null; }
+}
+/** The clock for a place: date parts in that place's own time zone, falling back to the device. */
+export function clockIn(tz: string | undefined, now = new Date()) {
+  const zone = tz || deviceZone() || 'UTC';
+  const f = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'long', day: 'numeric', month: 'long' }).formatToParts(now);
+  const g = (t: string) => f.find((x) => x.type === t)?.value ?? '';
+  const hour = Number(g('hour'));
+  return { hour, minute: Number(g('minute')), time: `${g('hour')}:${g('minute')}`, date: `${g('weekday')} ${g('day')} ${g('month')}`, part: hour < 5 ? 'night' : hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night' as 'morning' | 'afternoon' | 'evening' | 'night' };
+}
+
 export async function approxPlace(): Promise<Place | null> {
   try {
     const r = await fetch('/api/context', { cache: 'no-store' });

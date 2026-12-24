@@ -69,12 +69,12 @@ export default function SeasonGreeting() {
     const forced = new URLSearchParams(location.search).get('greet');
     const occ = (forced && occasionById(forced)) || occasionFor();
     if (!occ) return;
-    try { if (!forced && sessionStorage.getItem(KEY(occ.id))) return; } catch {}
+    try { if (!forced && localStorage.getItem(KEY(occ.id)) === new Date().toDateString()) return; } catch {}
     let tries = 0, timer = 0;
     const show = () => {
       // wait politely while the welcome popup is on screen
       if (document.querySelector('.welcome') && tries++ < 6) { timer = window.setTimeout(show, 4000); return; }
-      try { sessionStorage.setItem(KEY(occ.id), '1'); } catch {}
+      try { localStorage.setItem(KEY(occ.id), new Date().toDateString()); } catch {}
       setO(occ);
     };
     timer = window.setTimeout(show, forced ? 600 : 3500);

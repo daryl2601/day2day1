@@ -31,7 +31,7 @@ export default function Genie() {
   const reduced = useRef(false);
   const tween = useRef<gsap.core.Tween | null>(null);
 
-  const perch = () => ({ x: window.innerWidth < 640 ? 6 : 22, y: window.innerHeight - (window.innerWidth < 640 ? 150 : 190) });
+  const perch = () => (window.innerWidth < 640 ? { x: window.innerWidth - 66, y: window.innerHeight - 104 } : { x: 22, y: window.innerHeight - 190 });
 
   const spark = useCallback((x: number, y: number) => {
     const host = sparks.current; if (!host || reduced.current) return;
@@ -71,7 +71,7 @@ export default function Genie() {
   }, [flyPath]);
 
   const flyBy = useCallback(() => {
-    if (flying.current || openRef.current || reduced.current || document.hidden || flights.current >= 3) return;
+    if (flying.current || openRef.current || reduced.current || window.innerWidth < 900 || document.hidden || flights.current >= 3) return;
     flights.current++;
     const p = perch(), W = window.innerWidth, H = window.innerHeight;
     flyPath(p, { x: W + 170, y: H * 0.2 }, H * 0.42, 6.5, () => flyPath({ x: -170, y: H * 0.3 }, p, H * 0.15, 5.5));
@@ -98,7 +98,7 @@ export default function Genie() {
     reduced.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const t = window.setTimeout(() => {
       if (!wrap.current) return;
-      if (reduced.current) { land(); return; }
+      if (reduced.current || window.innerWidth < 900) { land(); return; }
       gsap.set(wrap.current, { x: -200, y: window.innerHeight * 0.2 });
       intro();
     }, 1800);

@@ -19,8 +19,8 @@ export function useGate() {
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSignedIn(!!s));
     return () => data.subscription.unsubscribe();
   }, []);
-  const canUse = !isConfigured || signedIn || !used;
-  const consume = () => { if (signedIn || !isConfigured) return; try { localStorage.setItem(KEY, '1'); } catch { /* ignore */ } setUsed(true); };
-  return { canUse, signedIn, used, ready, consume, gated: isConfigured && !signedIn };
+  const canUse = true; // tools are free for everyone; an account only saves and syncs
+  const consume = () => { /* no limit: kept so tools can still call it */ };
+  return { canUse, signedIn, used, ready, consume, gated: false };
 }
 export type Gate = ReturnType<typeof useGate>;

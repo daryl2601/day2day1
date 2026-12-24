@@ -46,11 +46,11 @@ const year = new Date().getFullYear();
         <h1 class="display" data-split>Make today <em>yours.</em></h1>
         <div class="hero__row">
           <p class="lead" data-reveal>
-            day2day is a small, calm toolkit for the things a normal day is made of: habits, focus, money, to-dos and how you feel. Scroll down and watch one day go by.
+            Start your day calmly, then use the free tools when life needs them. day2day is a calm daily dashboard plus everyday tools for habits, focus, money, home and fun, for people everywhere.
           </p>
           <div class="hero__cta" data-reveal>
-            <a class="btn" href="#join" data-magnetic>Get early access <span class="arrow" aria-hidden="true">→</span></a>
-            <a class="btn btn--ghost" href="#rituals" data-magnetic>Try the tools</a>
+            <a class="btn" href="/today/" data-magnetic>Open My day <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn--ghost" href="/tools/" data-magnetic>Browse free tools</a>
           </div>
         </div>
         <SmartAdd client:load />
@@ -69,7 +69,7 @@ const year = new Date().getFullYear();
       <div class="wrap">
         <div class="trend__head">
           <h2 id="trend-h" class="display">Top tools <em>right now</em></h2>
-          <p class="lead">The ones people open first. Your first try is free, with no sign-up. A free account unlocks the rest.</p>
+          <p class="lead">The ones people open first. Every tool is free and works without an account.</p>
         </div>
         <ol class="trend__rail" role="list">
           {TREND.map((t, i) => (
@@ -225,15 +225,15 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-<section class="join" id="join" data-nav>
+<section class="join" id="join" data-nav data-guest>
       <div class="wrap join__grid">
         <div>
           <span class="chapter__time">23:30 · Night</span>
-          <h2 class="display" data-split>Meet us tomorrow.</h2>
-          <p class="lead" data-reveal>Create a free account to get early access, keep your streaks across devices and help shape what we build next.</p>
+          <h2 class="display" data-split>Keep your day with you.</h2>
+          <p class="lead" data-reveal>An account is optional. Make one if you want your streaks, plan and settings saved and synced across your devices.</p>
           <ul class="perks" data-reveal>
-            <li>First access to every tool as it opens</li>
-            <li>A confirmation email, nothing spammy</li>
+            <li>Your day and habits saved in the cloud</li>
+            <li>One confirmation email, nothing spammy</li>
             <li>Leave any time and take your data with you</li>
           </ul>
         </div>
@@ -247,12 +247,12 @@ const year = new Date().getFullYear();
     <div class="wrap">
       <div class="foot__cols">
         <div class="foot__about">
-          <a class="brand" href="/"><span class="brand__dot"></span>day2day<small>.fun</small></a>
+          <a class="brand" href="/"><span class="brand__dot"></span><span class="brand__name">day2day<small>.fun</small></span></a>
           <p>Small tools for ordinary days. Made with care, hosted lightly, free to start.</p>
           <p class="socials"><a href="https://instagram.com/day2dayfun" target="_blank" rel="noopener noreferrer me">Instagram</a> · <a href="https://x.com/day2dayfun" target="_blank" rel="noopener noreferrer me">X</a> · <a href="https://tiktok.com/@day2dayfun" target="_blank" rel="noopener noreferrer me">TikTok</a> <small>@day2dayfun</small></p>
         </div>
         <div><h4>Toolkit</h4><ul><li><a href="#rituals">Habits</a></li><li><a href="#focus">Focus</a></li><li><a href="#money">Money</a></li><li><a href="#notes">Lists</a></li><li><a href="#mood">Mood</a></li></ul></div>
-        <div><h4>Account</h4><ul><li><a href="#join">Sign up</a></li><li><a href="/login/">Log in</a></li><li><a href="/login/?forgot=1">Reset password</a></li></ul></div>
+        <div><h4>Account</h4><ul><li data-guest><a href="#join">Create account</a></li><li data-guest><a href="/login/">Log in</a></li><li data-guest><a href="/login/?forgot=1">Reset password</a></li><li data-member><a href="/profile/">My profile</a></li></ul></div>
         <div><h4>Learn</h4><ul><li><a href="/about/">About</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/tools/">Free tools</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/blog/">Blog</a></li><li><a href="/contact/">Contact</a></li></ul></div>
         <div><h4>Legal</h4><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/cookies/">Cookies</a></li><li><a href="/accessibility/">Accessibility</a></li></ul></div>
       </div>
