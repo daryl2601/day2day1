@@ -1,4 +1,4 @@
-import { TOOLS, GROUPS } from '../lib/tools';
+import { TOOLS, LIFE, toolsFor } from '../lib/tools';
 import { usePins } from '../lib/pins';
 import ToolIcon from './ToolIcon';
 
@@ -14,7 +14,7 @@ export default function ToolGrid() {
   return (
     <div className="tgrid">
       {pinned.length > 0 && <section aria-labelledby="pin-h"><h2 id="pin-h">★ Your pinned tools</h2><ul className="tcards">{pinned.map(card)}</ul></section>}
-      {GROUPS.map((g) => <section key={g} aria-labelledby={`g-${g}`}><h2 id={`g-${g}`}>{g}</h2><ul className="tcards">{TOOLS.filter((t) => t.group === g).map(card)}</ul></section>)}
+      {LIFE.map((g) => <section key={g} aria-labelledby={`g-${g.replace(/ /g, "-")}`}><h2 id={`g-${g.replace(/ /g, "-")}`}>{g}</h2><ul className="tcards">{toolsFor(g).map(card)}</ul></section>)}
     </div>
   );
 }

@@ -1,0 +1,28 @@
+---
+import { ADS, adOn, type Placement } from '../lib/ads.config';
+import { TOOLS } from '../lib/tools';
+interface Props { placement: Placement; size?: 'rect' | 'banner'; label?: string }
+const { placement, size = 'rect', label = 'Advertisement' } = Astro.props;
+const on = adOn(placement);
+const sticky = placement === 'toolSticky';
+const pick = TOOLS[(placement.length * 7) % TOOLS.length];
+---
+{on && (
+  <aside class:list={['ad', `ad--${size}`, sticky && 'ad--sticky']} data-ad={placement} data-unit={ADS.units[placement]} data-client={ADS.client} aria-label={label}>
+    <span class="ad__label">{label}</span>
+    {sticky && <button type="button" class="ad__x" data-ad-close aria-label="Close advertisement">Close</button>}
+    <div class="ad__box">
+      <ins class="adsbygoogle" style="display:block" data-ad-client={ADS.client} data-ad-slot={ADS.units[placement]} data-ad-format="auto" data-full-width-responsive="true"></ins>
+      {ADS.houseAds && (
+        <a class="ad__house" href={`/tools/${pick.slug}/`} hidden>
+          <b>Free on day2day: {pick.name}</b>
+          <span>{pick.short}</span>
+          <i>Open it</i>
+        </a>
+      )}
+    </div>
+  </aside>
+)}
+<script>
+  import '../scripts/ads';
+</script>

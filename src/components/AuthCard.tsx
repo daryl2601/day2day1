@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import { track } from '../lib/track';
 import { supabase, isConfigured, siteOrigin, friendlyError, passwordScore } from '../lib/supabase';
 
 type Mode = 'signup' | 'login' | 'forgot';
@@ -62,6 +63,7 @@ export default function AuthCard({ initial = 'signup' as Mode }: { initial?: Mod
           options: { emailRedirectTo: `${siteOrigin()}/welcome`, data: { ref: (() => { try { return localStorage.getItem('d2d-ref') || undefined; } catch { return undefined; } })() } },
         });
         if (error) throw error;
+        track("signup");
         if (news) {
           // marketing opt-in: saved as a lead (best effort, never blocks signup)
           fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: mail, consent: true, source: 'signup', ref: (() => { try { return localStorage.getItem('d2d-ref') || ''; } catch { return ''; } })() }) }).catch(() => {});

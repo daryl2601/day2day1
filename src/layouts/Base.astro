@@ -1,6 +1,7 @@
 ---
 import Genie from '../components/Genie.tsx';
 import AccountMenu from '../components/AccountMenu.tsx';
+import ConsentBanner from '../components/ConsentBanner.tsx';
 import ThemeToggle from '../components/ThemeToggle.tsx';
 import SeasonGreeting from '../components/SeasonGreeting.tsx';
 import LeadPopup from '../components/LeadPopup.tsx';
@@ -79,6 +80,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta property="og:locale" content="en" />
     {graph.map((g) => <script type="application/ld+json" set:html={JSON.stringify(g)} />)}
     {adsense && /^ca-pub-\d+$/.test(adsense) && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense}`} crossorigin="anonymous"></script>}
     {cfToken && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })}></script>}
@@ -114,6 +118,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
     <slot />
 
+    <ConsentBanner client:idle />
     {nav && <SeasonGreeting client:idle={{ timeout: 2500 }} />}
     {nav && Astro.url.pathname !== '/fresh-start/' && Astro.url.pathname !== '/fresh-start' && <LeadPopup client:idle={{ timeout: 2000 }} />}
     {nav && <Genie client:idle={{ timeout: 1500 }} />}

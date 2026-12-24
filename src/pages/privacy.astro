@@ -1,28 +1,40 @@
 ---
-import Base from '../layouts/Base.astro';
+import Info from '../layouts/Info.astro';
 ---
-<Base title="Privacy · day2day" sky={0.4} nav={false}>
-  <main class="page-doc wrap">
-    <div class="glass">
-      <a class="back" href="/" style="font-family:var(--mono);font-size:.78rem;color:var(--ink-dim)">← day2day.fun</a>
-      <h1 class="display">Privacy</h1>
-      <p><em>Starter policy. Have it reviewed against the laws that apply to you (for example Nigeria’s NDPA and the GDPR if you serve EU users) before launch.</em></p>
-      <h2>What we collect</h2>
-      <p>Your email address and a password (stored only as a salted hash by our authentication provider) when you create an account. If you are signed in, the habits, lists, spending and mood entries you log are saved to your private account so they follow you across devices.</p>
-      <h2>Location</h2>
-      <p>The My day page uses an approximate location that Cloudflare derives from your network connection, and an exact one only if you press “Use my exact location” and your browser allows it. Exact coordinates are rounded and kept in your browser. They are sent to Open-Meteo (weather and air quality) and to OpenStreetMap services (place names and nearby places) so those lookups can work. You can remove the stored location at any time with “Forget my location”.</p>
-      <h2>AI features</h2>
-      <p>When you are signed in and ask for a plan or use Smart Add, a short summary is sent securely through our server to a trusted AI service provider: the time, a weather summary, the name of your area (never coordinates), nearby place names, and the open tasks or sentence you typed. Please do not type secrets into task names. Without an account, everything is parsed on your device. The same applies to the “Ask Dayo” buttons inside our tools: only the short text you typed there is sent to write a reply, and only when you press the button while signed in.</p>
-      <h2>Why</h2>
-      <p>To let you sign in, confirm your email, reset your password, sync your data and tune the app to where you are.</p>
-      <h2>Who processes it</h2>
-      <p>Supabase (accounts and synced data), Resend (transactional emails), Cloudflare (hosting and delivery), Open-Meteo and OpenStreetMap (weather and places), and a trusted AI service provider that helps write plans and replies.</p>
-      <h2>Demo tools</h2>
-      <p>The tools on the home page are demos that save nothing. The My day page saves to your browser, and to your account when you are signed in.</p>
-      <h2>Dayo chat and analytics</h2>
-      <p>When you are signed in and talk to Dayo, your messages and a rounded summary (city, weather, open task counts) are sent securely through our server to a trusted AI service provider to write a reply. If you tick the option, a web search may be used to check what is current. If enabled, Cloudflare Web Analytics counts page views without cookies.</p>
-      <h2>Your choices</h2>
-      <p>You can ask us to export or delete your account at any time by emailing the address on the site.</p>
-    </div>
-  </main>
-</Base>
+<Info title="Privacy policy · day2day" description="What day2day collects, why, how long we keep it, who helps us run the site, and how to export or delete your data." h1="Privacy policy">
+  <p class="lead-doc">Last updated 25 December 2026. In short: the tools run on your device, you do not need an account, and we collect as little as we can.</p>
+  <h2>Who we are</h2>
+  <p>day2day.fun is run by Israel Aremu from Akure, Nigeria. Questions about your data go to <a href="mailto:hello@day2day.fun">hello@day2day.fun</a>.</p>
+  <h2>What we collect, and why</h2>
+  <ul>
+    <li><b>Account details.</b> Your email address and a password, only if you create an account. We use them to sign you in, confirm your email and reset your password. The password is stored as a salted hash, never in plain text.</li>
+    <li><b>Profile choices.</b> Display name, city, avatar colour, accent colour and interests, only if you set them. They make the site feel like yours.</li>
+    <li><b>Synced data.</b> If you are signed in, your habits, lists, money notes and mood entries are saved to your account so they follow you across devices. Without an account they stay in your browser.</li>
+    <li><b>Messages.</b> If you use the contact form or ask for the Fresh Start Kit, we keep your email and message so we can reply and send what you asked for.</li>
+    <li><b>Location.</b> My day first uses your device time zone to guess a city. Exact location is used only if you press the button and allow it. Rounded coordinates stay in your browser and are sent to the weather and map services below so they can answer. You can also type a city instead.</li>
+    <li><b>Usage counts.</b> If you accept analytics, we count which tools are opened and finished. We never record what you type into a tool.</li>
+    <li><b>Advertising.</b> When ads are switched on, partners such as Google AdSense may set cookies to show ads. Personalised ads load only after you agree. See the <a href="/cookies/">cookie policy</a>.</li>
+  </ul>
+  <h2>AI features</h2>
+  <p>If you are signed in and ask Dayo or the planner for help, a short summary goes through our server to an AI service provider: your message, the time, a weather summary, your area name and your open tasks. Coordinates are never sent. Please do not type secrets or health details into task names. The provider is bound to process the text only to answer you.</p>
+  <h2>Who helps us run the site</h2>
+  <ul>
+    <li>Cloudflare: hosting, delivery, security and page view counts without cookies.</li>
+    <li>Supabase: accounts and synced data.</li>
+    <li>Resend: emails such as sign in links, the kit and replies.</li>
+    <li>Open-Meteo: weather, air quality and city search.</li>
+    <li>OpenStreetMap services: place names and nearby places.</li>
+    <li>An AI service provider: replies for Dayo and the planner.</li>
+    <li>Google AdSense, when ads are on and you agree: showing and measuring ads.</li>
+  </ul>
+  <h2>How long we keep it</h2>
+  <p>Account and synced data stay until you delete your account. Contact messages and kit requests are kept for up to 24 months, then removed. Analytics counts are aggregated. Server logs kept by Cloudflare are short lived.</p>
+  <h2>Your rights and choices</h2>
+  <p>You can download your data and delete your account yourself on your <a href="/profile/">profile page</a>. If you cannot, email us and we will do it within 7 days. Depending on where you live (for example under the GDPR, UK GDPR, CCPA or Nigeria’s NDPA) you may also have the right to access, correct, restrict or object to our use of your data, and to complain to your data protection authority.</p>
+  <h2>Children</h2>
+  <p>day2day is not meant for children under 13. If you think a child gave us their email, write to us and we will remove it.</p>
+  <h2>Where data goes</h2>
+  <p>Our providers may process data outside your country, including in the United States and the European Union, under their standard data protection terms.</p>
+  <h2>Changes</h2>
+  <p>If we change this page in a way that matters, we will update the date above and, for account holders, say so on the site.</p>
+</Info>

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import Share from '../../components/Share.tsx';
 import Habits from '../../components/Habits.tsx';
 import Pomodoro from '../../components/tools/Pomodoro.tsx';
@@ -32,7 +33,7 @@ const more = MORE[t.slug];
 const related = TOOLS.filter((o) => o.slug !== t.slug && o.group === t.group).concat(TOOLS.filter((o) => o.slug !== t.slug && o.group !== t.group)).slice(0, 3);
 const url = `https://day2day.fun/tools/${t.slug}`;
 const schema = [
-  { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, url, description: t.description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, url, description: t.description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, inLanguage: 'en' },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   { '@context': 'https://schema.org', '@type': 'HowTo', name: `How to use the ${t.name}`, step: t.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Tools', '/tools/'], [t.name, `/tools/${t.slug}/`]].map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: new URL(h, 'https://day2day.fun').toString() })) },
@@ -70,9 +71,11 @@ const schema = [
       {t.slug === 'word-counter' && <WordCount client:load />}
       {t.slug === 'data-usage-estimator' && <DataEstimator client:load />}
     </section>
+    <AdSlot placement="toolAfterResult" />
     <article class="tool-guide">
       <h2>About this tool</h2>
       {t.intro.map((p) => <p>{p}</p>)}
+      <AdSlot placement="toolInContent" />
       <h2>How to use it</h2>
       <ol>{t.steps.map((s) => <li>{s}</li>)}</ol>
       <h2>Tips to get more from it</h2>
@@ -85,5 +88,24 @@ const schema = [
     </article>
     <section class="related" aria-labelledby="rt-h"><h2 id="rt-h" class="display">More free <em>tools</em></h2>
       <ul class="tcards">{related.map((r) => <li class="tcard"><a href={`/tools/${r.slug}/`} class="tcard__main"><span class="tcard__ic" aria-hidden="true"><ToolIcon slug={r.slug} size={52} client:visible /></span><h3>{r.name}</h3><p>{r.short}</p><em>Open tool <span aria-hidden="true">→</span></em></a></li>)}</ul></section>
+  <AdSlot placement="toolSticky" size="banner" />
   </main>
 </Base>
+<script>
+  import { track } from '../../lib/track';
+  const app = document.querySelector<HTMLElement>('.tool-app');
+  const tool = location.pathname.split('/').filter(Boolean).pop();
+  if (app && tool) {
+    let started = false;
+    const start = () => { if (!started) { started = true; track('tool_start', { tool }); } };
+    app.addEventListener('pointerdown', start); app.addEventListener('keydown', start);
+    // "complete" means the person took the result: download, copy, share or save. Nothing typed is ever sent.
+    app.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('a,button');
+      const t = (b?.textContent || '').toLowerCase();
+      if (!b) return;
+      if (b.matches('a[download]') || /download|save pdf/.test(t)) { track('result_download', { tool }); track('tool_complete', { tool }); }
+      else if (/copy|share|send|open in whatsapp/.test(t)) track('tool_complete', { tool });
+    });
+  }
+</script>

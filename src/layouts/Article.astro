@@ -1,4 +1,5 @@
 ---
+import AdSlot from '../components/AdSlot.astro';
 import Base from './Base.astro';
 import Share from '../components/Share.tsx';
 import { EXTRA, slugify, type Post } from '../lib/site';
@@ -19,7 +20,7 @@ const path = `/blog/${p.slug}/`;
 const trail = [['Home', '/'], ['Blog', '/blog/'], [p.title, path]];
 const isNews = p.category === 'world-news';
 const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: new URL(h, 'https://day2day.fun').toString() })) };
-const art = { '@context': 'https://schema.org', '@type': 'Article', headline: p.title, description: p.description, image: abs(img), articleSection: catLabel(p.category), ...(p.sources?.length ? { citation: p.sources.map((s) => s.url) } : {}), datePublished: p.date, dateModified: p.date, author: { '@type': 'Organization', name: 'day2day' }, publisher: { '@type': 'Organization', name: 'day2day' }, mainEntityOfPage: `https://day2day.fun${path}` };
+const art = { '@context': 'https://schema.org', '@type': 'Article', headline: p.title, description: p.description, image: abs(img), articleSection: catLabel(p.category), ...(p.sources?.length ? { citation: p.sources.map((s) => s.url) } : {}), datePublished: p.date, dateModified: p.date, author: { '@type': 'Organization', name: 'day2day editorial', url: 'https://day2day.fun/about/' }, publisher: { '@type': 'Organization', name: 'day2day' }, mainEntityOfPage: `https://day2day.fun${path}` };
 // body → blocks, with the tool nudge after the second section
 let secs = 0;
 const blocks = p.body.map((l) => { if (l.startsWith('## ')) { secs++; return { h: l.slice(3), n: secs }; } return { t: l, n: secs }; });
@@ -32,7 +33,7 @@ const blocks = p.body.map((l) => { if (l.startsWith('## ')) { secs++; return { h
         <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true"> / </span><a href="/blog/">Blog</a></nav>
         <h1 class="display">{p.title}</h1>
         <p class="post__dek">{p.description}</p>
-        <p class="post__meta"><span>{catLabel(p.category)}</span><span>{p.date}</span><span>{p.read} read</span></p>
+        <p class="post__meta"><span>{catLabel(p.category)}</span><span>{p.date}</span><span>{p.read} read</span><span>By day2day editorial</span></p>
         <figure class="post__fig"><img class="post__cover" src={img} alt={p.image?.alt ?? ''} width="1200" height="630" fetchpriority="high" />{p.image && <figcaption>Image: <a href={p.image.creditUrl} rel="noopener nofollow" target="_blank">{p.image.credit}</a>{isNews ? ' · Illustrative photo' : ''}</figcaption>}</figure>
       </header>
       <div class="post__grid">
@@ -45,6 +46,8 @@ const blocks = p.body.map((l) => { if (l.startsWith('## ')) { secs++; return { h
           {blocks.map((b, i) => (
             <>
               {'h' in b ? <h2 id={slugify(b.h!)}>{b.h}</h2> : <p>{b.t}</p>}
+              {i === 0 && <AdSlot placement="blogAfterIntro" />}
+              {i === Math.floor(blocks.length / 2) && i > 3 && <AdSlot placement="blogMid" />}
               {x && b.n === 2 && !('h' in b) && blocks[i + 1] && 'h' in blocks[i + 1] && (
                 <aside class="nudge"><div><b>{x.tool.label}</b><span>{x.tool.text}</span></div><a class="btn" href={x.tool.href}>Try it free <span class="arrow" aria-hidden="true">→</span></a></aside>
               )}
