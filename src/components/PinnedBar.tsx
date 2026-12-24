@@ -9,8 +9,8 @@ export default function PinnedBar() {
   const list = (mine.length ? mine : TOOLS.filter((t) => ['say-it-right', 'whats-for-dinner', 'kind-act-of-the-day', 'gratitude-jar'].includes(t.slug))).slice(0, 4);
   return (
     <section className="pinbar wrap" aria-labelledby="pb-h">
-      <div className="pinbar__head"><h2 id="pb-h">{mine.length ? 'Your tools' : 'Try a quick tool'}</h2><a href="/tools">All free tools <span aria-hidden="true">→</span></a></div>
-      <ul>{list.map((t) => <li key={t.slug}><a href={`/tools/${t.slug}`}><span aria-hidden="true"><ToolIcon slug={t.slug} size={44} /></span><b>{t.name}</b><small>{t.short}</small></a></li>)}</ul>
+      <div className="pinbar__head"><h2 id="pb-h">{mine.length ? 'Your tools' : 'Try a quick tool'}</h2><a href="/tools/">All free tools <span aria-hidden="true">→</span></a></div>
+      <ul>{list.map((t) => <li key={t.slug}><a href={`/tools/${t.slug}/`}><span aria-hidden="true"><ToolIcon slug={t.slug} size={44} /></span><b>{t.name}</b><small>{t.short}</small></a></li>)}</ul>
     </section>
   );
 }

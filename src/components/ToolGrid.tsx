@@ -7,7 +7,7 @@ export default function ToolGrid() {
   const pinned = pins.map((s) => TOOLS.find((t) => t.slug === s)).filter(Boolean) as typeof TOOLS;
   const card = (t: (typeof TOOLS)[number]) => (
     <li key={t.slug} className="tcard">
-      <a href={`/tools/${t.slug}`} className="tcard__main"><span className="tcard__ic" aria-hidden="true"><ToolIcon slug={t.slug} size={52} /></span><h3>{t.name}</h3><p>{t.short}</p><em>Open tool <span aria-hidden="true">→</span></em></a>
+      <a href={`/tools/${t.slug}/`} className="tcard__main"><span className="tcard__ic" aria-hidden="true"><ToolIcon slug={t.slug} size={52} /></span><h3>{t.name}</h3><p>{t.short}</p><em>Open tool <span aria-hidden="true">→</span></em></a>
       <button className="tcard__pin" aria-pressed={pins.includes(t.slug)} aria-label={`${pins.includes(t.slug) ? 'Unpin' : 'Pin'} ${t.name}`} onClick={() => toggle(t.slug)}>{pins.includes(t.slug) ? '★' : '☆'}</button>
     </li>
   );

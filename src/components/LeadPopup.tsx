@@ -113,7 +113,7 @@ export default function LeadPopup() {
               <label className="sr" htmlFor="lead-mail">Email</label>
               <input id="lead-mail" className="input" type="email" inputMode="email" autoComplete="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
               <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-              <label className="lead__ok"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} /> Email me the kit and updates. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></label>
+              <label className="lead__ok"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} /> Email me the kit and updates. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a></label>
               {err && <p className="notice notice--err" role="alert">{err}</p>}
               <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Send me the kit'} <span className="arrow" aria-hidden="true">→</span></button>
             </form>
@@ -124,7 +124,7 @@ export default function LeadPopup() {
             <span className="eyebrow">You’re in ✨</span>
             <h2 id="lead-h" className="display">Your kit is <em>ready.</em></h2>
             <p>{emailed ? 'We also emailed you a copy. ' : ''}Open it now, then create your free account so your streaks and plan follow you everywhere.</p>
-            <a className="btn" href="/fresh-start">Open my Fresh Start Kit <span className="arrow" aria-hidden="true">→</span></a>
+            <a className="btn" href="/fresh-start/">Open my Fresh Start Kit <span className="arrow" aria-hidden="true">→</span></a>
             <a className="btn btn--ghost" href="/#join" onClick={close}>Create free account</a>
           </>
         )}

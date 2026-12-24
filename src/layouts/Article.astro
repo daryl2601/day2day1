@@ -6,17 +6,17 @@ import { ALL, catLabel, postCover } from '../lib/posts';
 interface Props { p: Post }
 const { p } = Astro.props;
 const TOOL: Record<string, { label: string; href: string; text: string }> = {
-  lifestyle: { label: 'Plan your day with day2day', href: '/today', text: 'Weather-aware plans, habits and a mood check-in, free.' },
-  entertainment: { label: 'Can’t decide what to watch?', href: '/tools/spin-the-wheel', text: 'Let the wheel pick for you, free, no login.' },
-  'world-news': { label: 'Test what you know', href: '/tools/daily-trivia', text: 'A 60-second daily trivia round you can share.' },
+  lifestyle: { label: 'Plan your day with day2day', href: '/today/', text: 'Weather-aware plans, habits and a mood check-in, free.' },
+  entertainment: { label: 'Can’t decide what to watch?', href: '/tools/spin-the-wheel/', text: 'Let the wheel pick for you, free, no login.' },
+  'world-news': { label: 'Test what you know', href: '/tools/daily-trivia/', text: 'A 60-second daily trivia round you can share.' },
 };
 const x = EXTRA[p.slug] ?? (p.takeaways?.length ? { takeaways: p.takeaways, tool: TOOL[p.category ?? 'lifestyle'] } : undefined);
 const heads = p.body.filter((l) => l.startsWith('## ')).map((l) => l.slice(3));
 const related = [...ALL.filter((o) => o.slug !== p.slug && o.category === p.category), ...ALL.filter((o) => o.slug !== p.slug && o.category !== p.category)].slice(0, 3);
 const img = postCover(p);
 const abs = (u: string) => new URL(u, 'https://day2day.fun').toString();
-const path = `/blog/${p.slug}`;
-const trail = [['Home', '/'], ['Blog', '/blog'], [p.title, path]];
+const path = `/blog/${p.slug}/`;
+const trail = [['Home', '/'], ['Blog', '/blog/'], [p.title, path]];
 const isNews = p.category === 'world-news';
 const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: new URL(h, 'https://day2day.fun').toString() })) };
 const art = { '@context': 'https://schema.org', '@type': 'Article', headline: p.title, description: p.description, image: abs(img), articleSection: catLabel(p.category), ...(p.sources?.length ? { citation: p.sources.map((s) => s.url) } : {}), datePublished: p.date, dateModified: p.date, author: { '@type': 'Organization', name: 'day2day' }, publisher: { '@type': 'Organization', name: 'day2day' }, mainEntityOfPage: `https://day2day.fun${path}` };
@@ -29,7 +29,7 @@ const blocks = p.body.map((l) => { if (l.startsWith('## ')) { secs++; return { h
   <main id="main" class="post wrap">
     <article>
       <header class="post__head">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true"> / </span><a href="/blog">Blog</a></nav>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true"> / </span><a href="/blog/">Blog</a></nav>
         <h1 class="display">{p.title}</h1>
         <p class="post__dek">{p.description}</p>
         <p class="post__meta"><span>{catLabel(p.category)}</span><span>{p.date}</span><span>{p.read} read</span></p>
@@ -54,20 +54,20 @@ const blocks = p.body.map((l) => { if (l.startsWith('## ')) { secs++; return { h
             <section class="sources" aria-labelledby="src-h">
               <h2 id="src-h">Sources</h2>
               <ol>{p.sources.map((s) => <li><a href={s.url} rel="noopener nofollow" target="_blank">{s.title}</a>{s.outlet && <span> · {s.outlet}</span>}</li>)}</ol>
-              <p class="sources__note">{isNews ? 'Summarised in our own words from the reports above. Details can change quickly, so check the originals for the latest.' : 'Written in our own words from the sources above.'} Prepared with AI assistance. Spotted a mistake? <a href="/contact">Tell us</a>.</p>
+              <p class="sources__note">{isNews ? 'Summarised in our own words from the reports above. Details can change quickly, so check the originals for the latest.' : 'Written in our own words from the sources above.'} Prepared with AI assistance. Spotted a mistake? <a href="/contact/">Tell us</a>.</p>
             </section>
           )}
           <section class="about-box">
             <b>What is day2day?</b>
             <p>day2day is a free web app that puts habits, a focus timer, a spending diary, lists and a mood check-in in one calm place. It reads the weather, air and daylight where you are to plan a day that fits, and Dayo, a friendly AI genie, helps you think through goals. No ads, no card.</p>
-            <a class="btn" href="/#join">Create your free account <span class="arrow" aria-hidden="true">→</span></a> <a class="btn btn--ghost" href="/how-it-works">How it works</a>
+            <a class="btn" href="/#join">Create your free account <span class="arrow" aria-hidden="true">→</span></a> <a class="btn btn--ghost" href="/how-it-works/">How it works</a>
           </section>
           <Share client:idle url={path} title={p.title} text={`${p.title} · day2day`} />
         </div>
       </div>
       <section class="related" aria-labelledby="rel-h">
         <h2 id="rel-h" class="display">Keep <em>reading</em></h2>
-        <ul class="cards">{related.map((r) => <li><a href={`/blog/${r.slug}`}><img src={postCover(r)} alt="" loading="lazy" width="1200" height="630" /><span>{r.read} read</span><h3>{r.title}</h3></a></li>)}</ul>
+        <ul class="cards">{related.map((r) => <li><a href={`/blog/${r.slug}/`}><img src={postCover(r)} alt="" loading="lazy" width="1200" height="630" /><span>{r.read} read</span><h3>{r.title}</h3></a></li>)}</ul>
       </section>
     </article>
   </main>

@@ -5,5 +5,5 @@ const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
 ---
 <Info title="FAQ · day2day questions answered" description="Answers about day2day: what it is, whether it is free, how Dayo the AI genie works, location privacy, data storage and account help." h1="Frequently asked questions" schema={[schema]}>
   {FAQ.map((f) => <details class="faq"><summary>{f.q}</summary><p>{f.a}</p></details>)}
-  <p>Still stuck? <a href="/contact">Contact us</a>.</p>
+  <p>Still stuck? <a href="/contact/">Contact us</a>.</p>
 </Info>

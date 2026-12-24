@@ -31,7 +31,7 @@ export default function Welcome() {
             <div className="envelope" aria-hidden="true">🎉</div>
             <h3>You’re confirmed</h3>
             <p className="auth__sub">{email ? <><b>{email}</b> is verified. </> : ''}Welcome to day2day. We’ll write to you when the first tools open.</p>
-            <a className="btn" href="/profile">Set up your profile →</a> <a className="btn btn--ghost" href="/">Back to the day</a>
+            <a className="btn" href="/profile/">Set up your profile →</a> <a className="btn btn--ghost" href="/">Back to the day</a>
           </>
         )}
         {state === 'failed' && (
@@ -39,7 +39,7 @@ export default function Welcome() {
             <div className="envelope" aria-hidden="true">🤔</div>
             <h3>That link didn’t work</h3>
             <p className="auth__sub">{isConfigured ? 'It may have expired or already been used. If you can log in, you are already confirmed.' : 'Accounts are not switched on yet (Supabase keys missing).'}</p>
-            <a className="btn" href="/login">Try logging in</a>
+            <a className="btn" href="/login/">Try logging in</a>
           </>
         )}
       </div>

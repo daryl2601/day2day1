@@ -27,7 +27,7 @@ export default function AccountMenu() {
 
   if (!session) {
     return (<>
-      <a href="/login">Log in</a>
+      <a href="/login/">Log in</a>
       <a className="cta" href="/#join" data-magnetic>Join free</a>
     </>);
   }
@@ -42,8 +42,8 @@ export default function AccountMenu() {
       {open && (
         <div className="acct__menu" role="menu">
           <p className="acct__who">Signed in as<br /><b>{email}</b></p>
-          <a role="menuitem" href="/today">My day</a>
-          <a role="menuitem" href="/profile">My profile</a>
+          <a role="menuitem" href="/today/">My day</a>
+          <a role="menuitem" href="/profile/">My profile</a>
           <button role="menuitem" disabled={busy} onClick={async () => { setBusy(true); await supabase?.auth.signOut(); }}>
             {busy ? 'Signing out…' : 'Sign out'}
           </button>

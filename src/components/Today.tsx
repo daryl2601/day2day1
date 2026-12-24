@@ -178,7 +178,7 @@ export default function Today() {
         {locMsg && <p className="hint" role="status">{locMsg}</p>}
         <p className="hint">Your exact position stays on this device. Only weather and place-name lookups use it, and the AI planner sees a rounded summary, never coordinates.</p>
         <p className="hint synced">
-          {signedIn ? (sync === 'synced' ? '☁️ Synced to your account' : sync === 'syncing' ? '☁️ Syncing…' : sync === 'error' ? '☁️ Sync paused. Did you run the SQL setup?' : '☁️ Signed in') : <><a href="/login">Sign in</a> to sync across devices and unlock the AI planner.</>}
+          {signedIn ? (sync === 'synced' ? '☁️ Synced to your account' : sync === 'syncing' ? '☁️ Syncing…' : sync === 'error' ? '☁️ Sync paused. Did you run the SQL setup?' : '☁️ Signed in') : <><a href="/login/">Sign in</a> to sync across devices and unlock the AI planner.</>}
         </p>
       </header>
 
