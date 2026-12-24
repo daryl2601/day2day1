@@ -3,7 +3,7 @@ export const CONTACT = (import.meta.env.PUBLIC_CONTACT_EMAIL as string) || 'hell
 
 export const FAQ: { q: string; a: string }[] = [
   { q: 'What is day2day?', a: 'day2day is a free daily-life web app. It brings habits, focus timer, spending, quick lists and mood into one calm place, and tunes your day to the weather, air quality and sunlight where you are.' },
-  { q: 'Is day2day really free?', a: 'Yes. Every tool, the live day simulator and Dayo, the AI companion, are free. There are no ads and no paid tier.' },
+  { q: 'Is day2day really free?', a: 'Yes. Every tool, the live day simulator and Dayo, the AI companion, are free. There is no paid tier. Calm, clearly labelled ads help pay for it.' },
   { q: 'Who is Dayo?', a: 'Dayo is the friendly genie who drifts across the page. Open Dayo to talk through a goal, get a short analysis and a small first step. Dayo is built on real people’s ideas, innovations and insight into how humans think and feel, so the advice is practical and kind. Full conversations are for signed-in members.' },
   { q: 'Do you need my exact location?', a: 'No. day2day starts with an approximate city. If you choose to share precise location, it is rounded to about 100 metres and stays on your device. The AI only ever sees a rounded summary such as city and weather, never coordinates.' },
   { q: 'Where is my data stored?', a: 'On your device first. When you sign in, your habits, lists, spending and mood sync to your private account so they follow you between devices. Only you can read your row.' },

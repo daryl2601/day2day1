@@ -13,7 +13,7 @@ import PinnedBar from '../components/PinnedBar.tsx';
 import { TOOLS } from '../lib/tools';
 import { ALL, postCover, catLabel } from '../lib/posts';
 
-const ticker = ['habits', 'focus', 'spending', 'quick lists', 'mood', 'free forever basics', 'works offline-ish', 'no ads', 'your data stays yours', 'built for real days'];
+const ticker = ['habits', 'focus', 'spending', 'quick lists', 'mood', 'free forever basics', 'works offline-ish', 'your data stays yours', 'built for real days'];
 const TREND = ['image-to-pdf', 'say-it-right', 'qr-code-generator', 'whats-for-dinner', 'image-compressor', 'cv-line-booster'].map((s) => TOOLS.find((t) => t.slug === s)!).filter(Boolean);
 const latest = [...ALL].slice(0, 3);
 const year = new Date().getFullYear();
@@ -198,7 +198,7 @@ const year = new Date().getFullYear();
         <h2 class="display" data-split>Built around people, not metrics.</h2>
         <div class="principles__grid" data-stagger>
           <div class="glass principle spot"><b>01</b><h3>Free where it matters</h3><p>The everyday basics stay free. We keep the site light so it runs on any phone and any network.</p></div>
-          <div class="glass principle spot"><b>02</b><h3>Your data is yours</h3><p>No ads, no selling, no tracking pixels. Export or delete your account whenever you want.</p></div>
+          <div class="glass principle spot"><b>02</b><h3>Your data is yours</h3><p>We never sell your data. Ads are calm and clearly labelled. Export or delete your account whenever you want.</p></div>
           <div class="glass principle spot"><b>03</b><h3>Calm by design</h3><p>No dark patterns or guilt. Tools that help for a minute and let you get back to your day.</p></div>
           <div class="glass principle spot"><b>04</b><h3>Built in the open</h3><p>We lean on open-source ideas and tell you what we use. Tell us what you need next.</p></div>
         </div>
@@ -254,7 +254,7 @@ const year = new Date().getFullYear();
         <div><h4>Toolkit</h4><ul><li><a href="#rituals">Habits</a></li><li><a href="#focus">Focus</a></li><li><a href="#money">Money</a></li><li><a href="#notes">Lists</a></li><li><a href="#mood">Mood</a></li></ul></div>
         <div><h4>Account</h4><ul><li data-guest><a href="#join">Create account</a></li><li data-guest><a href="/login/">Log in</a></li><li data-guest><a href="/login/?forgot=1">Reset password</a></li><li data-member><a href="/profile/">My profile</a></li></ul></div>
         <div><h4>Learn</h4><ul><li><a href="/about/">About</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/tools/">Free tools</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/blog/">Blog</a></li><li><a href="/contact/">Contact</a></li></ul></div>
-        <div><h4>Legal</h4><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/cookies/">Cookies</a></li><li><a href="/accessibility/">Accessibility</a></li></ul></div>
+        <div><h4>Legal</h4><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/cookies/">Cookies</a></li><li><a href="/accessibility/">Accessibility</a></li><li><a href="/security/">Security</a></li><li><button type="button" class="linkbtn" data-consent-open>Cookie choices</button></li></ul></div>
       </div>
       <svg class="wordmark" viewBox="0 0 1000 345" role="presentation" aria-hidden="true" focusable="false">
         <defs><linearGradient id="wmFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34" /><stop offset=".8" stop-color="#fff" stop-opacity="0" /></linearGradient></defs>

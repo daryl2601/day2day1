@@ -1,14 +1,18 @@
 ---
 import Info from '../layouts/Info.astro';
-import { CONTACT } from '../lib/site';
 ---
-<Info title="Accessibility statement · day2day" description="How day2day supports keyboard users, screen readers, reduced motion and mobile use, and how to report a problem." h1="Accessibility">
-  <p>We want day2day to work for everyone. We aim for WCAG 2.2 AA.</p>
+<Info title="Accessibility · day2day" description="How day2day aims to work for everyone, what we have built in, and how to tell us about a problem." h1="Accessibility">
+  <p class="lead-doc">Last updated 25 December 2026. day2day should be easy to use for everyone. We aim for WCAG 2.2 level AA.</p>
+  <h2>What we do</h2>
   <ul>
-    <li>Full keyboard use, with a skip-to-content link and visible focus.</li>
-    <li>Reduced-motion preference respected: animations calm down or stop.</li>
-    <li>Large touch targets on phones.</li>
-    <li>Readable fonts and sensible contrast over the animated sky.</li>
+    <li>Keyboard use throughout, with visible focus and a skip to content link.</li>
+    <li>Light and dark themes, with text contrast checked in both.</li>
+    <li>Motion is calmer or off when your device asks for reduced motion.</li>
+    <li>Labels on form fields, buttons and icons for screen readers.</li>
+    <li>Layouts that work from small phones to wide desktops and when text is enlarged.</li>
   </ul>
-  <p>Found a barrier? Email <a href={`mailto:${CONTACT}`}>{CONTACT}</a> and we will fix it.</p>
+  <h2>Known gaps</h2>
+  <p>The animated sky is decorative and has no text alternative. Some tools, such as the spin wheel and the word game, rely on visual feedback and we are improving their screen reader support.</p>
+  <h2>Tell us</h2>
+  <p>If something is hard to use, email <a href="mailto:hello@day2day.fun">hello@day2day.fun</a> with the page and what happened. We reply within 7 days and fix what we can.</p>
 </Info>
