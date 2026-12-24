@@ -78,7 +78,7 @@ export default function LeadPopup() {
     if (f.get('website')) return;
     const mail = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return setErr('Please enter a valid email.');
-    if (!ok) return setErr('Please tick the box so we can email you.');
+    if (!ok) return setErr('Please tick the box so we can email you the kit.');
     setBusy(true);
     let ref: string | null = null; try { ref = localStorage.getItem('d2d-ref'); } catch {}
     let saved = false;
@@ -105,25 +105,25 @@ export default function LeadPopup() {
         <div className="lead__orb" aria-hidden="true" />
         {!done ? (
           <>
-            <span className="eyebrow">Free · takes 10 seconds</span>
-            <h2 id="lead-h" className="display">Don’t miss <em>your best week.</em></h2>
-            <p>Get the <b>7-Day Fresh Start Kit</b>: a simple day-by-day plan for habits, focus, money and mood, plus early access to every new day2day tool.</p>
-            <ul className="lead__perks"><li>Instant access, no card</li><li>One short email a week, unsubscribe any time</li><li>Free forever for the basics</li></ul>
+            <span className="eyebrow">Free kit · sent to your email</span>
+            <h2 id="lead-h" className="display">A simple plan for <em>your next 7 days.</em></h2>
+            <p>The <b>7-Day Fresh Start Kit</b> is one small action a day for habits, focus, money and mood. Enter your email and we send you the full plan.</p>
+            <ul className="lead__perks"><li>Full plan sent to your inbox, no card</li><li>We only write when something useful is new</li><li>Unsubscribe any time</li></ul>
             <form onSubmit={submit} noValidate>
               <label className="sr" htmlFor="lead-mail">Email</label>
               <input id="lead-mail" className="input" type="email" inputMode="email" autoComplete="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
               <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
               <label className="lead__ok"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} /> Email me the kit and updates. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a></label>
               {err && <p className="notice notice--err" role="alert">{err}</p>}
-              <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Send me the kit'} <span className="arrow" aria-hidden="true">→</span></button>
+              <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'Email me the kit'} <span className="arrow" aria-hidden="true">→</span></button>
             </form>
             <button className="lead__no" onClick={close}>No thanks, I’ll just look around</button>
           </>
         ) : (
           <>
-            <span className="eyebrow">You’re in ✨</span>
-            <h2 id="lead-h" className="display">Your kit is <em>ready.</em></h2>
-            <p>{emailed ? 'We also emailed you a copy. ' : ''}Open it now, then create your free account so your streaks and plan follow you everywhere.</p>
+            <span className="eyebrow">{emailed ? 'Sent' : 'Saved'}</span>
+            <h2 id="lead-h" className="display">{emailed ? <>Check your <em>inbox.</em></> : <>Your kit is <em>ready.</em></>}</h2>
+            <p>{emailed ? `We sent the kit to ${email.trim().toLowerCase()}. If you do not see it in a minute, check spam or promotions. ` : 'We could not send the email just now, but your address is saved and you can open the kit here. '}A free account keeps your habits and plan on every device.</p>
             <a className="btn" href="/fresh-start/">Open my Fresh Start Kit <span className="arrow" aria-hidden="true">→</span></a>
             <a className="btn btn--ghost" href="/#join" onClick={close}>Create free account</a>
           </>

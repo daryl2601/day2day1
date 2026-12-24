@@ -1073,3 +1073,4 @@ html[data-theme='light'] .lead__x { background: rgb(20 16 42 / .08); }
 html[data-theme='light'] .lead__perks li::before { color: var(--ok); }
 html[data-theme='light'] .gchat, html[data-theme='light'] .sg { background: rgb(255 255 255 / .97); border-color: rgb(20 16 42 / .16); }
 html[data-theme='light'] .tl__code, html[data-theme='light'] .seg, html[data-theme='light'] .stats > div, html[data-theme='light'] .owe li { background: rgb(20 16 42 / .06); }
+.sg__lottie{aspect-ratio:260/150;overflow:hidden}
