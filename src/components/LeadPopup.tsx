@@ -36,6 +36,7 @@ export default function LeadPopup() {
       supabase?.auth.getSession().then(({ data }) => {
         if (data.session) return;
         last.current = document.activeElement as HTMLElement;
+        try { localStorage.setItem(SEEN, String(Date.now())); } catch {}
         setOpen(true);
       }) ?? (last.current = document.activeElement as HTMLElement, setOpen(true));
     };

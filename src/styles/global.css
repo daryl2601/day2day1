@@ -69,7 +69,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; }
 .brand__dot { width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(from 210deg, #ffb066, #ff5d73, #5b3bff, #ffb066); position: relative; box-shadow: 0 0 22px rgb(255 140 100 / .45); }
 .brand__dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #0d0b17; transform: translate(34%, -30%) scale(.62); }
-.brand small { font-family: var(--mono); font-weight: 400; font-size: .7rem; color: var(--ink-faint); letter-spacing: .06em; }
+.brand__name { display: inline-flex; align-items: baseline; gap: 0; }
+.brand small { font-family: var(--mono); font-weight: 400; font-size: .7rem; color: var(--ink-faint); letter-spacing: 0; margin-left: 1px; }
 .pill-nav { display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); }
 .pill-nav a { padding: 8px 15px; border-radius: 999px; font-size: .88rem; color: var(--ink-dim); transition: background .25s, color .25s; }
 .pill-nav a:hover { background: rgb(var(--fg) / .1); color: var(--ink); }
@@ -1074,3 +1075,38 @@ html[data-theme='light'] .lead__perks li::before { color: var(--ok); }
 html[data-theme='light'] .gchat, html[data-theme='light'] .sg { background: rgb(255 255 255 / .97); border-color: rgb(20 16 42 / .16); }
 html[data-theme='light'] .tl__code, html[data-theme='light'] .seg, html[data-theme='light'] .stats > div, html[data-theme='light'] .owe li { background: rgb(20 16 42 / .06); }
 .sg__lottie{aspect-ratio:260/150;overflow:hidden}
+
+/* signed-in visitors never see sign-up prompts */
+[data-member] { display: none; }
+html[data-auth='in'] [data-guest] { display: none !important; }
+html[data-auth='in'] [data-member] { display: revert; }
+
+/* popup: always reachable on short screens */
+.lead__box { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+.lead__x { position: sticky; top: 0; float: right; z-index: 3; }
+/* sticky nav never hides anchored content */
+[id] { scroll-margin-top: 96px; }
+
+/* nav: never wraps, collapses to a clean menu */
+.pill-nav a, .pill-nav a span, .pill-nav button { white-space: nowrap; }
+.navmenu { display: none; position: relative; }
+.navmenu summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 999px; font-size: .88rem; color: var(--ink); min-height: 40px; }
+.navmenu summary::-webkit-details-marker { display: none; }
+.navmenu summary svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.navmenu summary:hover, .navmenu[open] summary { background: rgb(var(--fg) / .1); }
+.navmenu__panel { position: absolute; right: 0; top: calc(100% + 12px); min-width: 210px; padding: 8px; border-radius: 20px; background: var(--glass-strong); border: 1px solid var(--line-strong); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 24px 60px -20px rgb(0 0 0 / .5); display: grid; gap: 2px; z-index: 90; }
+.pill-nav .navmenu__panel a { display: block; padding: 12px 14px; border-radius: 12px; font-size: .95rem; color: var(--ink); }
+.pill-nav .navmenu__panel a:hover { background: rgb(var(--fg) / .1); }
+@media (max-width: 980px) {
+  .pill-nav > a:not(.cta) { display: none !important; }
+  .navmenu { display: block; }
+  .pill-nav__sep { display: none; }
+}
+@media (max-width: 420px) { .pill-nav a.cta { padding: 9px 14px; font-size: .84rem; } .brand small { display: none; } }
+/* Dayo stays small and out of the way on phones */
+@media (max-width: 640px) { .genie__svg { width: 56px; height: auto; } .genie__teaser { display: none; } }
+@media (max-width: 900px) { .hud { display: none; } }
+@media (max-width: 900px) { .live { display: none; } }
+/* comfortable tap targets for footer links */
+.doc-foot a, .foot li a { display: inline-block; padding-block: 9px; }
+.doc-foot { row-gap: 2px; }

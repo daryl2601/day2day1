@@ -12,8 +12,8 @@ export default function AccountMenu() {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); applyPrefs((data.session?.user.user_metadata ?? {}) as { accent?: string }); });
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    supabase.auth.getSession().then(({ data }) => { setSession(data.session); if (data.session) document.documentElement.dataset.auth = 'in'; else delete document.documentElement.dataset.auth; applyPrefs((data.session?.user.user_metadata ?? {}) as { accent?: string }); });
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => { setSession(s); if (s) document.documentElement.dataset.auth = 'in'; else delete document.documentElement.dataset.auth; });
     return () => data.subscription.unsubscribe();
   }, []);
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function AccountMenu() {
   if (!session) {
     return (<>
       <a href="/login/">Log in</a>
-      <a className="cta" href="/#join" data-magnetic>Join free</a>
+      <a className="cta" href="/#join" data-magnetic>Sign up</a>
     </>);
   }
   const email = session.user.email ?? 'you';

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  approxPlace, savedPlace, precisePlace, forgetPlace, searchCity, placeLabel, fetchWeather, fetchNearby, describe, aqiLabel, mapLink, skyProgress,
+  zonePlace, clockIn, savedPlace, precisePlace, forgetPlace, searchCity, placeLabel, fetchWeather, fetchNearby, describe, aqiLabel, mapLink, skyProgress,
   type Place, type Weather, type Nearby, type PlaceType,
 } from '../lib/env';
 import { adviceFor, localPlan } from '../lib/advise';
@@ -48,7 +48,7 @@ export default function Today() {
 
   useEffect(() => {
     (async () => {
-      const p = savedPlace() ?? (await approxPlace());
+      const p = savedPlace() ?? (await zonePlace());
       if (p) setPlace(p); else setStatus('noplace');
     })();
   }, []);
@@ -111,7 +111,7 @@ export default function Today() {
     const p = await searchCity(city.trim());
     if (p) { setPlace(p); setLocMsg(''); setCity(''); } else setLocMsg('No place found with that name.');
   };
-  const forget = () => { forgetPlace(); setNear([]); approxPlace().then((p) => { if (p) setPlace(p); else { setPlace(null); setWx(null); setStatus('noplace'); } }); };
+  const forget = () => { forgetPlace(); setNear([]); zonePlace().then((p) => { if (p) setPlace(p); else { setPlace(null); setWx(null); setStatus('noplace'); } }); };
 
   const makePlan = async () => {
     if (!wx || !place) return;
@@ -164,10 +164,11 @@ export default function Today() {
         )}
         {status === 'locating' && <p className="lead">Reading the sky over your head…</p>}
         {status === 'noweather' && <p className="lead">Could not load the forecast. Check your connection and try again.</p>}
-        {status === 'noplace' && <p className="lead">We could not guess where you are. Share your location or type a city and the whole page tunes to it.</p>}
+        {place && (() => { const c = clockIn(place.timezone); return <p className="tl__sub" aria-live="polite">Good {c.part}. {c.date}, {c.time} in {place.city ?? 'your area'}.</p>; })()}
+        {status === 'noplace' && <p className="lead">We do not know where you are yet, and that is fine. Type a city or share your location and the whole page tunes to it.</p>}
 
         <div className="locbar">
-          <span className="tag">{place?.precise ? '📍 exact location' : place ? `≈ approximate · ${name}` : 'no location yet'}</span>
+          <span className="tag">{place?.precise ? '📍 exact location' : place ? `≈ from your time zone · ${name}` : 'no location yet'}</span>
           {!place?.precise && <button className="btn" onClick={goExact}>Use my exact location</button>}
           {place?.precise && <button className="btn btn--ghost" onClick={forget}>Forget my location</button>}
           <form onSubmit={pickCity} className="cityform">

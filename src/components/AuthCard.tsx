@@ -109,7 +109,7 @@ export default function AuthCard({ initial = 'signup' as Mode }: { initial?: Mod
         <div className="sent">
           <div className="envelope" aria-hidden="true">🌅</div>
           <h3>You’re in</h3>
-          <p className="auth__sub">Signed in as <b>{session.user.email}</b>. Your day syncs across devices and the AI planner is unlocked.</p>
+          <p className="auth__sub">Signed in as <b>{session.user.email}</b>. Your day syncs across devices. Dayo’s AI planner needs an account, so it is on for you.</p>
           <a className="btn" href="/today/">Open my day →</a>
           <button className="btn btn--ghost" onClick={() => supabase?.auth.signOut()}>Sign out</button>
         </div>
@@ -145,7 +145,7 @@ export default function AuthCard({ initial = 'signup' as Mode }: { initial?: Mod
 
   const score = passwordScore(password);
   const titles: Record<Mode, [string, string]> = {
-    signup: ['Join day2day', 'Free early access. No card, ever for the basics.'],
+    signup: ['Join day2day', 'An account is optional. It saves your day and syncs it across devices.'],
     login: ['Welcome back', 'Pick up where your day left off.'],
     forgot: ['Reset your password', 'Enter your email and we’ll send a link.'],
   };

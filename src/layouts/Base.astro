@@ -26,7 +26,7 @@ interface Props {
 }
 const {
   title = 'day2day — a whole day, in your pocket',
-  description = 'day2day is a free, open-minded toolkit for the small things that make up a day: habits, focus, spending, notes and mood. Join the early list.',
+  description = 'A calm daily dashboard plus free everyday tools, for people everywhere. Plan your day, handle money, work, home and fun, with no account needed.',
   sky,
   nav = true,
   noindex = false,
@@ -58,6 +58,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <script is:inline>try{var t=localStorage.getItem('d2d-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
     <script is:inline>try{var a={amber:'#ffc27a',coral:'#ff9a8a',mint:'#7dffb2',sky:'#8ec8ff',lilac:'#c9a8ff',lemon:'#f2ff7a'},p=JSON.parse(localStorage.getItem('d2d-prefs-v1')||'{}');if(a[p.accent])document.documentElement.style.setProperty('--accent',a[p.accent])}catch(e){}</script>
+    <script is:inline>try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k)){document.documentElement.dataset.auth='in';break}}}catch(e){}</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
@@ -90,13 +91,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
     {nav && (
       <header class="bar">
-        <a class="brand" href="/" aria-label="day2day home"><span class="brand__dot"></span>day2day<small>.fun</small></a>
+        <a class="brand" href="/" aria-label="day2day home"><span class="brand__dot"></span><span class="brand__name">day2day<small>.fun</small></span></a>
         <nav class="pill-nav" aria-label="Primary">
           {links.map((l) => (
             <a href={l.href} class:list={[l.keep && 'keep']} aria-current={Astro.url.pathname.replace(/\/$/, '') === l.href.replace(/\/$/, '') ? 'page' : undefined}>
               <svg viewBox="0 0 24 24" aria-hidden="true" set:html={l.icon} /><span>{l.label}</span>
             </a>
           ))}
+          <details class="navmenu">
+            <summary aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg><span>Menu</span></summary>
+            <div class="navmenu__panel">
+              {links.map((l) => <a href={l.href}>{l.label}</a>)}
+              <a href="/login/" data-guest>Log in</a>
+            </div>
+          </details>
           <i class="pill-nav__sep" aria-hidden="true"></i>
           <ThemeToggle client:load />
           <AccountMenu client:load />
