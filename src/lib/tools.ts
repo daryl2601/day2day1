@@ -190,3 +190,17 @@ export const MORE: Record<string, { h: string; p: string[] }> = {
   'split-bill-calculator': { h: 'Keeping the peace with money', p: ['Money awkwardness damages friendships far more than the amounts involved. Agreeing a clear method, equal or itemised, before the bill arrives removes the tension, and sending a precise breakdown afterwards avoids the long chat thread of “who owes what”.', 'The same approach works for shared households, group gifts, road trips and events. A single clear summary that everyone can see keeps things transparent and fair.', 'Tip customs differ around the world. In some places service is included, in others ten to fifteen percent is normal. Leave the tip at zero if it is already on the bill, and remember that rounding up kindly is always appreciated by the people who served you.'] },
   'data-usage-estimator': { h: 'Spending less on data', p: ['Most people do not know where their data goes. Video is almost always the biggest consumer, followed by video calls, then social media with auto-playing clips. Knowing the numbers lets you make small changes with big effects, such as streaming in standard quality or downloading on Wi-Fi.', 'It also helps you choose the right bundle. If your real daily use is 400 MB, a 3 GB weekly bundle may be more than enough, while a heavy streamer may be better off with a larger monthly plan.', 'As a rough guide, standard-definition video uses about 0.7 GB per hour, HD about 1.5 to 3 GB, a video call 0.5 to 1 GB, music streaming 0.1 GB, and browsing or social media 0.1 to 0.3 GB per hour, though real numbers depend on the app and network.'] },
 };
+
+/** Tools grouped by the need in someone's life. Order inside a group is best first (search demand, then completion). */
+export const LIFE = ['Plan my day', 'Money', 'Work', 'Home', 'Fun', 'Learn'] as const;
+export type Life = (typeof LIFE)[number];
+const LIFE_MAP: Record<string, [Life, number]> = {
+  'habit-tracker': ['Plan my day', 1], 'pomodoro-timer': ['Plan my day', 2], 'gratitude-jar': ['Plan my day', 3], 'kind-act-of-the-day': ['Plan my day', 4],
+  'savings-goal-calculator': ['Money', 1], 'split-bill-calculator': ['Money', 2], 'market-list-budget': ['Money', 3],
+  'image-to-pdf': ['Work', 1], 'qr-code-generator': ['Work', 2], 'image-compressor': ['Work', 3], 'word-counter': ['Work', 4], 'invoice-generator': ['Work', 5], 'cv-line-booster': ['Work', 6], 'whatsapp-link-generator': ['Work', 7],
+  'whats-for-dinner': ['Home', 1], 'house-chore-rota': ['Home', 2], 'data-usage-estimator': ['Home', 3],
+  'daily-word-game': ['Fun', 1], 'spin-the-wheel': ['Fun', 2], 'kind-note-card': ['Fun', 3],
+  'daily-trivia': ['Learn', 1], 'say-it-right': ['Learn', 2],
+};
+export const lifeNeed = (slug: string): Life => LIFE_MAP[slug]?.[0] ?? 'Fun';
+export const toolsFor = (g: Life) => TOOLS.filter((t) => lifeNeed(t.slug) === g).sort((a, b) => (LIFE_MAP[a.slug]?.[1] ?? 99) - (LIFE_MAP[b.slug]?.[1] ?? 99));

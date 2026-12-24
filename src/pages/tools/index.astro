@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ToolGrid from '../../components/ToolGrid.tsx';
 import { TOOLS } from '../../lib/tools';
-const schema = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Free daily tools by day2day', url: 'https://day2day.fun/tools', hasPart: TOOLS.map((t) => ({ '@type': 'WebApplication', name: t.name, url: `https://day2day.fun/tools/${t.slug}`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } })) }];
+const schema = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Free daily tools by day2day', url: 'https://day2day.fun/tools', hasPart: TOOLS.map((t) => ({ '@type': 'WebApplication', name: t.name, url: `https://day2day.fun/tools/${t.slug}/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', isAccessibleForFree: true })) }];
 ---
 <Base title="Free daily tools · timer, invoice, trivia, calculators · day2day" description="Free browser tools you can use every day: Pomodoro timer with ambient sound, invoice generator, WhatsApp link maker, daily word game, trivia, savings and split-bill calculators." sky={0.4} schema={schema}>
   <main id="main" class="page-doc wrap">

@@ -33,7 +33,7 @@ const more = MORE[t.slug];
 const related = TOOLS.filter((o) => o.slug !== t.slug && o.group === t.group).concat(TOOLS.filter((o) => o.slug !== t.slug && o.group !== t.group)).slice(0, 3);
 const url = `https://day2day.fun/tools/${t.slug}`;
 const schema = [
-  { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, url, description: t.description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, url, description: t.description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, inLanguage: 'en' },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   { '@context': 'https://schema.org', '@type': 'HowTo', name: `How to use the ${t.name}`, step: t.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Tools', '/tools/'], [t.name, `/tools/${t.slug}/`]].map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: new URL(h, 'https://day2day.fun').toString() })) },
