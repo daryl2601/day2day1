@@ -1,0 +1,4 @@
+# ads.txt for day2day.fun
+# Ads are switched off until Google AdSense approves the site.
+# After approval, replace the line below with the real publisher id from AdSense and remove the leading #.
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

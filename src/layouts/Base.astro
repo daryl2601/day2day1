@@ -1,6 +1,7 @@
 ---
 import Genie from '../components/Genie.tsx';
 import AccountMenu from '../components/AccountMenu.tsx';
+import ConsentBanner from '../components/ConsentBanner.tsx';
 import ThemeToggle from '../components/ThemeToggle.tsx';
 import SeasonGreeting from '../components/SeasonGreeting.tsx';
 import LeadPopup from '../components/LeadPopup.tsx';
@@ -114,6 +115,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
     <slot />
 
+    <ConsentBanner client:idle />
     {nav && <SeasonGreeting client:idle={{ timeout: 2500 }} />}
     {nav && Astro.url.pathname !== '/fresh-start/' && Astro.url.pathname !== '/fresh-start' && <LeadPopup client:idle={{ timeout: 2000 }} />}
     {nav && <Genie client:idle={{ timeout: 1500 }} />}

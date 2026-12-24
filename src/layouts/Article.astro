@@ -1,4 +1,5 @@
 ---
+import AdSlot from '../components/AdSlot.astro';
 import Base from './Base.astro';
 import Share from '../components/Share.tsx';
 import { EXTRA, slugify, type Post } from '../lib/site';
@@ -45,6 +46,8 @@ const blocks = p.body.map((l) => { if (l.startsWith('## ')) { secs++; return { h
           {blocks.map((b, i) => (
             <>
               {'h' in b ? <h2 id={slugify(b.h!)}>{b.h}</h2> : <p>{b.t}</p>}
+              {i === 0 && <AdSlot placement="blogAfterIntro" />}
+              {i === Math.floor(blocks.length / 2) && i > 3 && <AdSlot placement="blogMid" />}
               {x && b.n === 2 && !('h' in b) && blocks[i + 1] && 'h' in blocks[i + 1] && (
                 <aside class="nudge"><div><b>{x.tool.label}</b><span>{x.tool.text}</span></div><a class="btn" href={x.tool.href}>Try it free <span class="arrow" aria-hidden="true">→</span></a></aside>
               )}

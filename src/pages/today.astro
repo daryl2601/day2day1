@@ -1,4 +1,5 @@
 ---
+import AdSlot from '../components/AdSlot.astro';
 import Base from '../layouts/Base.astro';
 import Today from '../components/Today.tsx';
 import SmartAdd from '../components/SmartAdd.tsx';
@@ -16,6 +17,7 @@ import Reminders from '../components/Reminders.tsx';
   <main class="app">
     <div class="wrap">
       <Today client:load />
+      <AdSlot placement="todaySponsor" size="banner" label="Sponsor" />
       <section class="app__mine" aria-labelledby="mine-h">
         <h2 id="mine-h" class="display">Your <em>day.</em></h2>
         <div class="app__ask"><SmartAdd client:load /></div>
