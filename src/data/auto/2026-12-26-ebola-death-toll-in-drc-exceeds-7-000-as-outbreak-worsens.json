@@ -1,0 +1,53 @@
+{
+  "slug": "2026-12-26-ebola-death-toll-in-drc-exceeds-7-000-as-outbreak-worsens",
+  "title": "Ebola death toll in DRC exceeds 7,000 as outbreak worsens",
+  "description": "DR Congo's worst Ebola outbreak has killed over 7,000, with a case fatality over 50% and ongoing security challenges.",
+  "date": "2026-12-26",
+  "category": "world-news",
+  "read": "3 min",
+  "body": [
+    "## Outbreak overview",
+    "The Democratic Republic of Congo (DRC) has recorded its deadliest Ebola episode to date. Government figures released on 26 December show 7,021 deaths out of 13,946 confirmed infections, bringing the total number of cases close to 14,000 across eight provinces. The outbreak, declared on 15 May in Ituri province, is driven by the Bundibugyo species of Ebola – a rare variant for which no approved vaccine or therapeutic exists, according to France 24.",
+    "Since the start of the year, 3,921 patients have recovered, while about 870 individuals remain in isolation or receiving care in dedicated Ebola clinics, as reported by Al Jazeera. The case‑fatality ratio has climbed steadily, topping 50 percent this month. In North Kivu province, which now accounts for most new infections, the ratio exceeds 60 percent in places such as the city of Beni, a figure highlighted by DW.",
+    "The current crisis follows 16 earlier outbreaks in the country, making this the 17th and the most severe. It ranks second only to the 2014‑2016 West African epidemic, which infected more than 28,600 people and caused over 11,000 deaths.",
+    "## Why the death toll is rising",
+    "Several factors are contributing to the high mortality rate. Public‑health experts in the region point to weaknesses in surveillance, delayed case detection, and limited access to treatment facilities. Data from the Africa Centres for Disease Control and Prevention (Africa CDC) indicate that more than 60 percent of Ebola deaths nationwide occur outside dedicated treatment centres, where patients receive less supportive care.",
+    "The security environment in eastern DRC further hampers response efforts. Ongoing clashes between government forces and rebel groups have restricted movement for health workers, and there have been reports of attacks on medical staff. WHO Director‑General Tedros Adhanom Ghebreyesus visited Bunia, the capital of Ituri province, and other hotspots, urging all parties to observe a cease‑fire so that health teams can operate safely.",
+    "A Reuters analysis of satellite imagery suggests that official death counts may under‑represent the true toll in the hardest‑hit districts, although exact figures were not disclosed. The combination of limited treatment capacity, security constraints, and possible under‑reporting creates a situation where the virus can spread more rapidly and fatal outcomes rise.",
+    "## Regional response and next steps",
+    "Neighboring countries have taken steps to prevent spill‑over. Uganda, Kenya, and Nigeria have each managed to contain outbreaks linked to the broader DRC epidemic. Kenya announced on 13 December that it had become Ebola‑free after a 42‑day period without new infections, following the discharge of its last patient on 11 November. The country recorded two deaths among nine patients, with the remaining seven recovering.",
+    "The DRC government continues to expand isolation units, with more than 870 patients currently under care. International partners, including the WHO and Africa CDC, are supporting training for rapid response teams, improving laboratory capacity, and advocating for a humanitarian cease‑fire. While vaccine development for the Bundibugyo strain remains in early stages, research groups worldwide are monitoring the outbreak for potential trial candidates.",
+    "Looking ahead, health authorities stress the importance of bolstering community engagement to encourage early reporting of symptoms, strengthening contact‑tracing networks, and securing safe corridors for medical personnel. The WHO has called for sustained funding and logistical support to maintain treatment centres and to protect health workers from violence.",
+    "In summary, the DRC’s Ebola crisis has crossed a grim milestone of 7,000 deaths, driven by a virus without a licensed vaccine and compounded by security challenges that limit effective surveillance and treatment. Regional successes in Kenya and elsewhere demonstrate that containment is possible, but the path forward requires coordinated security measures, expanded health infrastructure, and continued international assistance to curb the outbreak’s spread."
+  ],
+  "takeaways": [
+    "Death toll passed 7,000 with a case‑fatality ratio above 50%",
+    "Outbreak caused by the Bundibugyo strain, for which no vaccine or approved treatment exists",
+    "Security issues and gaps in surveillance limit response, while neighboring countries report containment"
+  ],
+  "sources": [
+    {
+      "title": "Ebola death toll surpasses 7,000 in DR Congo",
+      "url": "https://www.aljazeera.com/news/2026/12/26/ebola-death-toll-surpasses-7000-in-dr-congo?traffic_source=rss",
+      "outlet": "aljazeera.com"
+    },
+    {
+      "title": "Ebola death toll tops 7,000 in record outbreak, government data shows",
+      "url": "https://www.france24.com/en/africa/20261226-ebola-death-toll-tops-7-000-in-record-outbreak-government-data-shows",
+      "outlet": "france24.com"
+    },
+    {
+      "title": "DR Congo: Ebola outbreak death toll tops 7,000",
+      "url": "https://www.dw.com/en/dr-congo-ebola-outbreak-death-toll-tops-7-000/a-80297642?maca=en-rss-en-all-1573-rdf",
+      "outlet": "rss.dw.com"
+    }
+  ],
+  "image": {
+    "src": "/blog/auto/2026-12-26-ebola-death-toll-in-drc-exceeds-7-000-as-outbreak-worsens.jpg",
+    "alt": "Ebola treatment centre in the Democratic Republic of Congo",
+    "credit": "Image by andreas160578 from Pixabay",
+    "creditUrl": "https://pixabay.com/photos/hands-massage-treatment-fingers-1327811/",
+    "license": "Pixabay Content License"
+  },
+  "auto": true
+}
