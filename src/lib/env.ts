@@ -114,7 +114,7 @@ export async function fetchWeather(p: Place): Promise<Weather | null> {
   try {
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day`
       + `&hourly=temperature_2m,precipitation_probability,weather_code,uv_index,is_day,wind_speed_10m&daily=sunrise,sunset,uv_index_max&timezone=auto&forecast_days=3&wind_speed_unit=kmh`;
-    const r = await fetch(u);
+    const r = await fetch(u, { signal: AbortSignal.timeout(8000) });
     if (!r.ok) return null;
     const j = await r.json();
     const curTime: string = j.current.time; // local to the place

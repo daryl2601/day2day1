@@ -22,6 +22,7 @@ export default function Today() {
   const [wx, setWx] = useState<Weather | null>(null);
   const [near, setNear] = useState<Nearby[]>([]);
   const [status, setStatus] = useState<'locating' | 'ready' | 'noplace' | 'noweather'>('locating');
+  const [wxTry, setWxTry] = useState(0);
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [locMsg, setLocMsg] = useState('');
@@ -60,7 +61,7 @@ export default function Today() {
     fetchWeather(place).then((w) => { if (!live) return; if (w) { setWx(w); setIdx(0); setStatus('ready'); } else setStatus('noweather'); });
     fetchNearby(place).then((n) => live && setNear(n));
     return () => { live = false; };
-  }, [place]);
+  }, [place, wxTry]);
 
   // the person's open tasks feed the advice and the planner
   useEffect(() => {
@@ -163,7 +164,7 @@ export default function Today() {
           </p>
         )}
         {status === 'locating' && <p className="lead">Reading the sky over your head…</p>}
-        {status === 'noweather' && <p className="lead">Could not load the forecast. Check your connection and try again.</p>}
+        {status === 'noweather' && <p className="lead">The forecast is taking too long. <button className="btn btn--ghost" onClick={() => setWxTry((n) => n + 1)}>Try again</button> or pick a city below.</p>}
         {place && (() => { const c = clockIn(place.timezone); return <p className="tl__sub" aria-live="polite">Good {c.part}. {c.date}, {c.time} in {place.city ?? 'your area'}.</p>; })()}
         {status === 'noplace' && <p className="lead">We do not know where you are yet, and that is fine. Type a city or share your location and the whole page tunes to it.</p>}
 
@@ -179,7 +180,7 @@ export default function Today() {
         {locMsg && <p className="hint" role="status">{locMsg}</p>}
         <p className="hint">Your exact position stays on this device. Only weather and place-name lookups use it, and the AI planner sees a rounded summary, never coordinates.</p>
         <p className="hint synced">
-          {signedIn ? (sync === 'synced' ? '☁️ Synced to your account' : sync === 'syncing' ? '☁️ Syncing…' : sync === 'error' ? '☁️ Sync paused. Did you run the SQL setup?' : '☁️ Signed in') : <><a href="/login/">Sign in</a> to sync across devices and unlock the AI planner.</>}
+          {signedIn ? (sync === 'synced' ? '☁️ Synced to your account' : sync === 'syncing' ? '☁️ Syncing…' : sync === 'error' ? <>☁️ We could not sync just now. Your changes are safe on this device. <button className="btn btn--ghost" onClick={() => window.dispatchEvent(new Event('d2d:sync-retry'))}>Try again</button></> : '☁️ Signed in') : <><a href="/login/">Sign in</a> to sync across devices and unlock the AI planner.</>}
         </p>
       </header>
 

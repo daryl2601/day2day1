@@ -3,7 +3,9 @@ import { usePersist } from '../../lib/persist';
 
 interface Item { d: string; q: number; p: number }
 const CUR: Record<string, string> = { NGN: '₦', USD: '$', GBP: '£', EUR: '€', CAD: 'CA$', GHS: 'GH₵', KES: 'KSh ', ZAR: 'R' };
-const init = () => ({ kind: 'Invoice', no: 'INV-001', date: new Date().toISOString().slice(0, 10), due: '', cur: 'NGN', from: '', fromInfo: '', to: '', toInfo: '', tax: 0, disc: 0, pay: '', note: 'Thank you for your business.', items: [{ d: '', q: 1, p: 0 }] as Item[] });
+// Local calendar date. toISOString() is UTC and shows the wrong day near midnight outside Greenwich.
+const localDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const init = () => ({ kind: 'Invoice', no: 'INV-001', date: localDate(), due: '', cur: 'NGN', from: '', fromInfo: '', to: '', toInfo: '', tax: 0, disc: 0, pay: '', note: 'Thank you for your business.', items: [{ d: '', q: 1, p: 0 }] as Item[] });
 
 export default function Invoice() {
   const [v, setV] = usePersist('d2d-invoice-v1', init());
