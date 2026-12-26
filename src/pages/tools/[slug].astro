@@ -21,6 +21,7 @@ import KindAct from '../../components/tools/KindAct.tsx';
 import KindNote from '../../components/tools/KindNote.tsx';
 import GratitudeJar from '../../components/tools/GratitudeJar.tsx';
 import ImagePdf from '../../components/tools/ImagePdf.tsx';
+import FileTool from '../../components/tools/FileTools.tsx';
 import ImageCompress from '../../components/tools/ImageCompress.tsx';
 import QrCode from '../../components/tools/QrCode.tsx';
 import WordCount from '../../components/tools/WordCount.tsx';
@@ -66,6 +67,7 @@ const schema = [
       {t.slug === 'savings-goal-calculator' && <Savings client:load />}
       {t.slug === 'split-bill-calculator' && <SplitBill client:load />}
       {t.slug === 'image-to-pdf' && <ImagePdf client:load />}
+      {t.group === 'File tools' && !['image-to-pdf', 'image-compressor'].includes(t.slug) && <FileTool slug={t.slug} client:load />}
       {t.slug === 'image-compressor' && <ImageCompress client:load />}
       {t.slug === 'qr-code-generator' && <QrCode client:load />}
       {t.slug === 'word-counter' && <WordCount client:load />}
@@ -104,8 +106,8 @@ const schema = [
       const b = (e.target as HTMLElement).closest('a,button');
       const t = (b?.textContent || '').toLowerCase();
       if (!b) return;
-      if (b.matches('a[download]') || /download|save pdf/.test(t)) { track('result_download', { tool }); track('tool_complete', { tool }); }
-      else if (/copy|share|send|open in whatsapp/.test(t)) track('tool_complete', { tool });
+      if (b.matches('a[download]') || /download|save pdf/.test(t)) { track('result_download', { tool }); track('download_copy', { tool }); track('tool_complete', { tool }); }
+      else if (/copy|share|send|open in whatsapp/.test(t)) { track('download_copy', { tool }); track('tool_complete', { tool }); }
     });
   }
 </script>

@@ -10,13 +10,13 @@ let uid = 0;
 
 const loadImg = (url: string) => new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('bad image')); i.src = url; });
 
-async function toJpeg(url: string, maxSide: number) {
+async function toJpeg(url: string, maxSide: number, q = 0.88) {
   const img = await loadImg(url);
   const k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
   const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d')!; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
-  const blob: Blob = await new Promise((r, j) => c.toBlob((b) => (b ? r(b) : j(new Error('encode'))), 'image/jpeg', 0.88));
+  const blob: Blob = await new Promise((r, j) => c.toBlob((b) => (b ? r(b) : j(new Error('encode'))), 'image/jpeg', q));
   return { w, h, jpg: new Uint8Array(await blob.arrayBuffer()) };
 }
 
@@ -48,6 +48,7 @@ export default function ImagePdf() {
   const [size, setSize] = useState('a4');
   const [margin, setMargin] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [limit, setLimit] = useState(0);
   const [msg, setMsg] = useState('');
   const [out, setOut] = useState<{ url: string; kb: number } | null>(null);
   const [name, setName] = useState('day2day-pictures');
@@ -73,13 +74,20 @@ export default function ImagePdf() {
     if (!gate.canUse) { setMsg('Your free try is used. Sign up free to make more PDFs.'); return; }
     setBusy(true); setMsg(''); setOut(null);
     try {
-      const pages: Page[] = [];
-      for (const it of items) {
-        const j = await toJpeg(it.url, 2400); const fixed = SIZES[size]; let w: number, h: number;
-        if (fixed) { const land = j.w > j.h; [w, h] = land ? [fixed[1], fixed[0]] : fixed; } else { const k = 842 / Math.max(j.w, j.h); w = j.w * k; h = j.h * k; }
-        pages.push({ w: Math.round(w), h: Math.round(h), iw: j.w, ih: j.h, pad: margin && fixed ? 28 : 0, jpg: j.jpg });
+      // With a size limit, step the picture quality down until the PDF fits. Without one, one pass at high quality.
+      const steps: [number, number][] = limit ? [[2400, 0.85], [1800, 0.72], [1400, 0.62], [1100, 0.52], [900, 0.45], [700, 0.4]] : [[2400, 0.88]];
+      let blob!: Blob;
+      for (const [side, qual] of steps) {
+        const pages: Page[] = [];
+        for (const it of items) {
+          const j = await toJpeg(it.url, side, qual); const fixed = SIZES[size]; let w: number, h: number;
+          if (fixed) { const land = j.w > j.h; [w, h] = land ? [fixed[1], fixed[0]] : fixed; } else { const k = 842 / Math.max(j.w, j.h); w = j.w * k; h = j.h * k; }
+          pages.push({ w: Math.round(w), h: Math.round(h), iw: j.w, ih: j.h, pad: margin && fixed ? 28 : 0, jpg: j.jpg });
+        }
+        blob = buildPdf(pages);
+        if (!limit || blob.size <= limit * 1048576 * 0.97) break;
       }
-      const blob = buildPdf(pages);
+      if (limit && blob.size > limit * 1048576) setMsg(`This PDF is still over ${limit} MB. Remove a few pictures or split it into two files.`);
       const url = URL.createObjectURL(blob); urls.current.push(url);
       setOut({ url, kb: Math.round(blob.size / 1024) });
       gate.consume();
@@ -107,6 +115,7 @@ export default function ImagePdf() {
         {[['a4', 'A4'], ['letter', 'Letter'], ['fit', 'Fit picture']].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={size === k} aria-pressed={size === k} onClick={() => { setSize(k); setOut(null); }}>{l}</button>)}
       </div>
       <label className="tl__field" style={{ gridAutoFlow: 'column', justifyContent: 'start', alignItems: 'center' }}><input type="checkbox" checked={margin} onChange={(e) => { setMargin(e.target.checked); setOut(null); }} /><span>Leave a small margin on A4 and Letter</span></label>
+      <label className="tl__field"><span>Maximum PDF size</span><select className="input" value={limit} onChange={(e) => { setLimit(Number(e.target.value)); setOut(null); }}><option value={0}>No limit (best quality)</option><option value={1}>Under 1 MB</option><option value={2}>Under 2 MB</option></select></label>
       <label className="tl__field"><span>File name</span><input className="input" type="text" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
       <GateNote gate={gate} />
       <div className="ipdf__go">
