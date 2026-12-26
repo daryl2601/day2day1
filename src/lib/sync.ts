@@ -103,6 +103,7 @@ function start() {
     }
   });
   window.addEventListener('online', () => uid && push());
+  window.addEventListener('d2d:sync-retry', () => { if (uid) pull(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && uid) push(); });
 }
 

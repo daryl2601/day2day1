@@ -126,7 +126,7 @@ export default function LeadPopup() {
             <h2 id="lead-h" className="display">{emailed ? <>Check your <em>inbox.</em></> : <>Your kit is <em>ready.</em></>}</h2>
             <p>{emailed ? `We sent the kit to ${email.trim().toLowerCase()}. If you do not see it in a minute, check spam or promotions. ` : 'We could not send the email just now, but your address is saved and you can open the kit here. '}A free account keeps your habits and plan on every device.</p>
             <a className="btn" href="/fresh-start/">Open my Fresh Start Kit <span className="arrow" aria-hidden="true">→</span></a>
-            <a className="btn btn--ghost" href="/#join" onClick={close}>Create free account</a>
+            <a className="btn btn--ghost" data-guest href="/#join" onClick={close}>Create free account</a>
           </>
         )}
       </div>

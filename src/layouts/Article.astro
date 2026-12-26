@@ -25,7 +25,7 @@ const art = { '@context': 'https://schema.org', '@type': 'Article', headline: p.
 let secs = 0;
 const blocks = p.body.map((l) => { if (l.startsWith('## ')) { secs++; return { h: l.slice(3), n: secs }; } return { t: l, n: secs }; });
 ---
-<Base title={`${p.title} · day2day`} description={p.description} sky={0.35} schema={[bc, art]} ogType="article" ogImage={/\.(jpe?g|png)$/.test(img) ? img : undefined}>
+<Base title={`${p.title} · day2day`} description={p.description} sky={0.35} schema={[bc, art]} ogType="article" noindex={!!p.auto} ogImage={/\.(jpe?g|png)$/.test(img) ? img : undefined}>
   <div class="readbar" aria-hidden="true"><i></i></div>
   <main id="main" class="post wrap">
     <article>

@@ -31,7 +31,7 @@ export function occasionFor(d = new Date()): Occasion | null {
     const start = new Date(yy, mm - 1, dd).getTime(), t = new Date(y, m - 1, day).getTime();
     if (t >= start && t < start + span * 864e5) return O[id];
   }
-  if (m === 12 && day >= 24 && day <= 26) return O.christmas;
+  if (m === 12 && day >= 24 && day <= 25) return O.christmas;
   if (m === 12 && day === 31) return O.nye;
   if (m === 1 && day <= 2) return O.newyear;
   if (m === 2 && day === 14) return O.love;

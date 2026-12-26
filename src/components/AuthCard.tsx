@@ -25,7 +25,11 @@ export default function AuthCard({ initial = 'signup' as Mode }: { initial?: Mod
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      // already signed in: no reason to show the form
+      if (data.session && new URLSearchParams(window.location.search).get('forgot') !== '1' && location.pathname.startsWith('/login')) location.replace('/today/');
+    });
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);

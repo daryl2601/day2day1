@@ -2,7 +2,7 @@ import type { ToolDef } from './tools';
 
 export const FILE_TOOLS: ToolDef[] = [
   {
-    slug: 'image-to-pdf', name: 'Image to PDF Converter', short: 'Turn photos and screenshots into one PDF.', icon: '📑', group: 'Files & documents',
+    slug: 'image-to-pdf', name: 'Image to PDF Converter', short: 'Turn photos and screenshots into one PDF.', icon: '📑', group: 'File tools',
     title: 'Free Image to PDF Converter (JPG, PNG to PDF, No Upload)', description: 'Combine photos, scans and screenshots into one PDF. Reorder pages, pick A4 or Letter, and download. Free, private, works in your browser with no upload.',
     intro: [
       'Job portals, schools, banks and offices keep asking for “one PDF”. You have photos of a certificate, a receipt and an ID on your phone, and no easy way to join them. This tool turns any set of pictures into a single PDF in a few taps.',
@@ -19,7 +19,7 @@ export const FILE_TOOLS: ToolDef[] = [
     ],
   },
   {
-    slug: 'image-compressor', name: 'Image Compressor', short: 'Shrink photos for forms, email and WhatsApp.', icon: '🗜️', group: 'Files & documents',
+    slug: 'image-compressor', name: 'Image Compressor', short: 'Shrink photos for forms, email and WhatsApp.', icon: '🗜️', group: 'File tools',
     title: 'Free Image Compressor: Reduce Photo Size Online (No Upload)', description: 'Make JPG, PNG and WebP pictures smaller for job portals, school forms and WhatsApp. See the before and after size. Free and private, runs in your browser.',
     intro: [
       'Many forms say “upload a picture under 200 KB” while a phone photo is 3 MB or more. This tool shrinks the picture so it fits, and shows the size before and after so you know it worked.',

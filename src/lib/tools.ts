@@ -1,11 +1,11 @@
 export interface ToolDef {
-  slug: string; name: string; short: string; icon: string; group: 'Say it right' | 'Food & home' | 'Kindness & joy' | 'Daily habits' | 'Daily fun' | 'Money & everyday' | 'Files & documents';
+  slug: string; name: string; short: string; icon: string; group: 'Say it right' | 'Food & home' | 'Kindness & joy' | 'Daily habits' | 'Daily fun' | 'Money & everyday' | 'Files & documents' | 'File tools';
   title: string; description: string; intro: string[]; steps: string[]; tips: string[]; faq: { q: string; a: string }[];
 }
 
 import { NEW_TOOLS, NEW_MORE } from './tools2';
 import { FILE_TOOLS, FILE_MORE } from './tools3';
-export const GROUPS: ToolDef['group'][] = ['Say it right', 'Food & home', 'Kindness & joy', 'Daily habits', 'Daily fun', 'Money & everyday', 'Files & documents'];
+export const GROUPS: ToolDef['group'][] = ['Say it right', 'Food & home', 'Kindness & joy', 'Daily habits', 'Daily fun', 'Money & everyday', 'Files & documents', 'File tools'];
 
 const BASE_TOOLS: ToolDef[] = [
   {
@@ -192,12 +192,13 @@ export const MORE: Record<string, { h: string; p: string[] }> = {
 };
 
 /** Tools grouped by the need in someone's life. Order inside a group is best first (search demand, then completion). */
-export const LIFE = ['Plan my day', 'Money', 'Work', 'Home', 'Fun', 'Learn'] as const;
+export const LIFE = ['Plan my day', 'Money', 'Work', 'File tools', 'Home', 'Fun', 'Learn'] as const;
 export type Life = (typeof LIFE)[number];
 const LIFE_MAP: Record<string, [Life, number]> = {
   'habit-tracker': ['Plan my day', 1], 'pomodoro-timer': ['Plan my day', 2], 'gratitude-jar': ['Plan my day', 3], 'kind-act-of-the-day': ['Plan my day', 4],
   'savings-goal-calculator': ['Money', 1], 'split-bill-calculator': ['Money', 2], 'market-list-budget': ['Money', 3],
-  'image-to-pdf': ['Work', 1], 'qr-code-generator': ['Work', 2], 'image-compressor': ['Work', 3], 'word-counter': ['Work', 4], 'invoice-generator': ['Work', 5], 'cv-line-booster': ['Work', 6], 'whatsapp-link-generator': ['Work', 7],
+  'qr-code-generator': ['Work', 1], 'word-counter': ['Work', 2], 'invoice-generator': ['Work', 3], 'cv-line-booster': ['Work', 4], 'whatsapp-link-generator': ['Work', 5],
+  'image-to-pdf': ['File tools', 1], 'image-compressor': ['File tools', 2],
   'whats-for-dinner': ['Home', 1], 'house-chore-rota': ['Home', 2], 'data-usage-estimator': ['Home', 3],
   'daily-word-game': ['Fun', 1], 'spin-the-wheel': ['Fun', 2], 'kind-note-card': ['Fun', 3],
   'daily-trivia': ['Learn', 1], 'say-it-right': ['Learn', 2],
