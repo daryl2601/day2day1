@@ -37,8 +37,13 @@ const ART: Record<string, ReactNode> = {
   'word-counter': <g><g stroke={W} strokeWidth="3.2" strokeLinecap="round"><path d="M14 20h30M14 29h36M14 38h24" /></g><rect className="ti-hl" x="14" y="26" width="0" height="6" rx="3" fill={S} opacity=".55" /><g className="ti-pulse"><rect x="38" y="42" width="16" height="12" rx="6" fill={S} /><text x="46" y="51" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#4c2bb8">123</text></g></g>,
 };
 
-export default function ToolIcon({ slug, size = 56, className = '' }: { slug: string; size?: number; className?: string }) {
-  const hue = HUE[slug] ?? '#7c5cff';
+// File tools share the art of their family; converters and the photo tool have a little art of their own.
+const FAMILY = (slug: string) => /^compress-image-to-/.test(slug) ? 'image-compressor' : slug === 'merge-pdf' ? 'image-to-pdf' : /^compress-pdf-/.test(slug) ? 'image-compressor' : /^(heic|webp)-to-/.test(slug) ? 'convert' : slug === 'passport-photo-resizer' ? 'passport' : slug;
+ART['convert'] = <g><rect x="10" y="20" width="22" height="22" rx="3" fill={W} /><path d="M12 38l6-8 5 6 3-3 4 5z" fill="#0ea5a4" opacity=".8" /><path d="M36 31h14m-5-6l6 6-6 6" fill="none" stroke={W} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></g>;
+ART['passport'] = <g><rect x="16" y="11" width="32" height="42" rx="4" fill={W} /><circle cx="32" cy="27" r="6" fill="#0ea5a4" opacity=".85" /><path d="M21 44c1-7 6-9 11-9s10 2 11 9z" fill="#0ea5a4" opacity=".85" /></g>;
+export default function ToolIcon({ slug: rawSlug, size = 56, className = '' }: { slug: string; size?: number; className?: string }) {
+  const slug = FAMILY(rawSlug);
+  const hue = HUE[slug] ?? (slug === 'convert' || slug === 'passport' ? '#0ea5a4' : '#7c5cff');
   const host = useRef<HTMLSpanElement>(null);
   const hasLottie = LOTTIE.has(slug);
   useEffect(() => {

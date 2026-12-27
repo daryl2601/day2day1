@@ -1,7 +1,7 @@
 import { getConsent } from './consent';
 
 // Counts only. Names are allowlisted and values are short labels, so nothing a person types can be sent.
-const EVENTS = ['tool_start', 'tool_complete', 'result_download', 'signup', 'return_visit', 'ad_viewable', 'ad_click'] as const;
+const EVENTS = ['tool_start', 'tool_complete', 'result_download', 'download_copy', 'signup', 'return_visit', 'ad_viewable', 'ad_click'] as const;
 export type EventName = (typeof EVENTS)[number];
 
 export function track(name: EventName, props: { tool?: string; page?: string; slot?: string } = {}) {
