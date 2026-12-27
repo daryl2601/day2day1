@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { LOTTIE } from '../lib/lottie';
+import { LOTTIE_FILE } from '../lib/lottie';
 
 const W = '#ffffff', S = '#ffe7a3', D = 'rgb(20 12 40 / .55)';
 const HUE: Record<string, string> = {
@@ -43,20 +43,21 @@ ART['convert'] = <g><rect x="10" y="20" width="22" height="22" rx="3" fill={W} /
 ART['passport'] = <g><rect x="16" y="11" width="32" height="42" rx="4" fill={W} /><circle cx="32" cy="27" r="6" fill="#0ea5a4" opacity=".85" /><path d="M21 44c1-7 6-9 11-9s10 2 11 9z" fill="#0ea5a4" opacity=".85" /></g>;
 export default function ToolIcon({ slug: rawSlug, size = 56, className = '' }: { slug: string; size?: number; className?: string }) {
   const slug = FAMILY(rawSlug);
+  const lottieFile = LOTTIE_FILE[rawSlug];
   const hue = HUE[slug] ?? (slug === 'convert' || slug === 'passport' ? '#0ea5a4' : '#7c5cff');
   const host = useRef<HTMLSpanElement>(null);
-  const hasLottie = LOTTIE.has(slug);
+  const hasLottie = !!lottieFile;
   useEffect(() => {
     if (!hasLottie || !host.current) return;
     let anim: { destroy: () => void } | undefined; let dead = false;
     import('lottie-web/build/player/lottie_light').then((m) => {
       if (dead || !host.current) return;
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      anim = m.default.loadAnimation({ container: host.current, renderer: 'svg', loop: !reduce, autoplay: !reduce, path: `/lottie/${slug}.json` });
+      anim = m.default.loadAnimation({ container: host.current, renderer: 'svg', loop: !reduce, autoplay: !reduce, path: `/lottie/${lottieFile}.json` });
       host.current.dataset.on = '1';
     });
     return () => { dead = true; anim?.destroy(); };
-  }, [slug, hasLottie]);
+  }, [lottieFile, hasLottie]);
   return (
     <span className={`ti ${className}`} style={{ width: size, height: size, ['--hue' as string]: hue }} aria-hidden="true">
       <svg viewBox="0 0 64 64" width={size} height={size} focusable="false">
