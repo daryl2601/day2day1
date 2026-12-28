@@ -1,8 +1,8 @@
 :root {
   --fg: 255 255 255; --bg-rgb: 12 9 28; --ink-rgb: 246 241 255; --on-ink: #150a26; --page: #07050f;
   --ink: #f6f1ff;
-  --ink-dim: rgb(var(--ink-rgb) / 0.66);
-  --ink-faint: rgb(var(--ink-rgb) / 0.38);
+  --ink-dim: rgb(var(--ink-rgb) / 0.8);
+  --ink-faint: rgb(var(--ink-rgb) / 0.64);
   --glass: rgb(var(--bg-rgb) / 0.42);
   --glass-strong: rgb(var(--bg-rgb) / 0.68);
   --line: rgb(var(--fg) / 0.14);
@@ -1024,7 +1024,7 @@ a:hover .ti, .ti:hover { transform: translateY(-2px) rotate(-3deg) scale(1.05); 
 /* ---------- light theme ---------- */
 html[data-theme='light'] {
   --fg: 20 16 42; --bg-rgb: 255 255 255; --ink-rgb: 20 16 42; --ink: #14102a; --on-ink: #ffffff; --page: #f4f2fa;
-  --ink-dim: rgb(20 16 42 / .74); --ink-faint: rgb(20 16 42 / .56);
+  --ink-dim: rgb(20 16 42 / .86); --ink-faint: rgb(20 16 42 / .68);
   --glass: rgb(255 255 255 / .72); --glass-strong: rgb(255 255 255 / .92);
   --line: rgb(20 16 42 / .14); --line-strong: rgb(20 16 42 / .34);
   --accent: #a84a06; --ok: #17794a; --bad: #bf2f4a;
