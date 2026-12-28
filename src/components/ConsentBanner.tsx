@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getConsent, setConsent, privacySignal } from '../lib/consent';
 import { trackReturn } from '../lib/track';
+import { ADS } from '../lib/ads.config';
 
 /** A small bar at the bottom, not a blocking modal. One choice, remembered. Reopen with any [data-consent-open] button. */
 export default function ConsentBanner() {
@@ -23,13 +24,13 @@ export default function ConsentBanner() {
   const locked = privacySignal();
   return (
     <div className="consent" role="region" aria-label="Cookie choices">
-      <p><b>Your choice.</b> We use the cookies the site needs. With your permission we also count tool use and show ads that fit you. <a href="/cookies/">Read more</a></p>
+      <p><b>Your choice.</b> We use the cookies the site needs. With your permission we also count tool use{ADS.enabled ? ' and show ads that fit you' : ''}. <a href="/cookies/">Read more</a></p>
       {locked && <p className="consent__note">Your browser sends a privacy signal, so we treat both as off.</p>}
       {more && (
         <div className="consent__opts">
           <label><input type="checkbox" checked disabled /> Needed for the site to work</label>
           <label><input type="checkbox" checked={analytics} disabled={locked} onChange={(e) => setAnalytics(e.target.checked)} /> Count which tools are used</label>
-          <label><input type="checkbox" checked={ads} disabled={locked} onChange={(e) => setAds(e.target.checked)} /> Personalised ads</label>
+          {ADS.enabled && <label><input type="checkbox" checked={ads} disabled={locked} onChange={(e) => setAds(e.target.checked)} /> Personalised ads</label>}
         </div>
       )}
       <div className="consent__go">
