@@ -15,12 +15,15 @@
   --font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --serif: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --mono: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --accent-font: 'Instrument Serif', 'Plus Jakarta Sans Variable', Georgia, serif;
   --code: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --gutter: clamp(18px, 4vw, 56px);
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* Mixed type: the key phrase in a headline switches to an italic serif, the way many product sites set one word apart. */
+h1 em, h2 em, h3 em, .display em, .word--accent { font-family: var(--accent-font); font-style: italic; font-weight: 400; letter-spacing: -0.012em; font-size: 1.12em; line-height: .9; }
 h1, h2, h3, h4 { font-family: var(--serif); text-wrap: balance; }
 h1 { font-weight: 800; letter-spacing: -0.035em; line-height: 1.06; }
 h2 { font-weight: 750; letter-spacing: -0.028em; line-height: 1.12; }
@@ -137,7 +140,7 @@ section { position: relative; }
 .hero { min-height: 100svh; display: grid; align-items: center; padding: 100px 0 56px; }
 .hero__inner { display: grid; gap: clamp(18px, 2.4vw, 32px); }
 .hero h1 { font-size: clamp(3rem, min(11.2vw, 21vh), 10rem); }
-.hero h1 em { font-style: normal; }
+
 .hero__row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px; }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; }
 .scrollcue { display: inline-flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); }
@@ -383,7 +386,7 @@ section { position: relative; }
 .today { display: grid; gap: clamp(18px, 2.4vw, 28px); }
 .today__head { display: grid; gap: 14px; justify-items: start; margin-bottom: 6px; }
 .today__head h1 { font-size: clamp(2.8rem, 8.6vw, 7rem); }
-.today__head h1 em, .app__mine h2 em { font-style: normal; color: #ff8fb3; -webkit-text-fill-color: #ff8fb3; }
+.today__head h1 em, .app__mine h2 em { color: #ff8fb3; -webkit-text-fill-color: #ff8fb3; }
 .today__head .lead { text-shadow: 0 1px 18px rgb(var(--bg-rgb) / .7); }
 .locbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .cityform { display: flex; gap: 8px; align-items: center; }
