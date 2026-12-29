@@ -169,21 +169,26 @@ $$<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
 function splitChars(el: HTMLElement) {
   const text = el.textContent ?? '';
   el.setAttribute('aria-label', text);
+  // Keep <em> runs: their words get the accent typeface (see .word--accent in global.css).
+  const runs: { text: string; accent: boolean }[] = [...el.childNodes].map((n) => ({ text: n.textContent ?? '', accent: n.nodeName === 'EM' }));
   el.textContent = '';
   const chars: HTMLElement[] = [];
-  for (const word of text.split(' ')) {
-    const w = document.createElement('span');
-    w.className = 'word';
-    w.setAttribute('aria-hidden', 'true');
-    for (const ch of word) {
-      const c = document.createElement('span');
-      c.className = 'char';
-      c.textContent = ch;
-      w.appendChild(c);
-      chars.push(c);
+  for (const run of runs) {
+    for (const word of run.text.split(' ')) {
+      if (!word) continue;
+      const w = document.createElement('span');
+      w.className = run.accent ? 'word word--accent' : 'word';
+      w.setAttribute('aria-hidden', 'true');
+      for (const ch of word) {
+        const c = document.createElement('span');
+        c.className = 'char';
+        c.textContent = ch;
+        w.appendChild(c);
+        chars.push(c);
+      }
+      el.appendChild(w);
+      el.appendChild(document.createTextNode(' '));
     }
-    el.appendChild(w);
-    el.appendChild(document.createTextNode(' '));
   }
   // Blend cream > gold > pink > lavender across the letters, so headings are never flat white.
   const stops = [[255, 241, 214], [255, 194, 122], [255, 122, 168], [183, 155, 255]];
