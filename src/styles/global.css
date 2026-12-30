@@ -1165,3 +1165,8 @@ body.has-consent-bar .ad--sticky { display: none !important; }
 }
 .navmenu__panel a[data-guest] { display: block; } html[data-auth="in"] .navmenu__panel a[data-guest] { display: none !important; }
 .navmenu__panel { background: rgb(var(--bg-rgb) / .97); }
+
+/* Once the page scrolls, the bar gets a solid scrim so cards never run under the logo or nav */
+html.scrolled .bar { background: linear-gradient(rgb(var(--bg-rgb) / .96) 0, rgb(var(--bg-rgb) / .9) 62%, rgb(var(--bg-rgb) / 0)); padding-bottom: 38px; }
+html.scrolled .bar::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+.money__cur { margin-left: 8px; font: inherit; font-size: .72rem; color: var(--ink-dim); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 2px 6px; }

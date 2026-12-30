@@ -37,13 +37,20 @@ function updateClock(hrs: number) {
   const p = Math.min(Math.max((hrs - 6) / 18, 0), 1);
   const h = Math.floor(hrs) % 24;
   const m = Math.floor((hrs - Math.floor(hrs)) * 60);
-  const text = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-  if (text === lastClock) return;
-  lastClock = text;
+  // In live mode the HUD shows the visitor's real time; only the sky follows the scroll.
+  const useLive = locked === null && live;
+  const shown = useLive ? localHours() : hrs;
+  const sh = Math.floor(shown) % 24, sm = Math.floor((shown - Math.floor(shown)) * 60);
+  const text = useLive ? `${String(sh).padStart(2, '0')}:${String(sm).padStart(2, '0')}` : `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  const key = text + '|' + hrs.toFixed(1);
+  if (key === lastClock) return;
+  lastClock = key;
   clockEl.textContent = text;
-  const phase = hrs < 5 ? 'Night' : hrs < 7 ? 'Dawn' : hrs < 11 ? 'Morning' : hrs < 14 ? 'Midday' : hrs < 17 ? 'Afternoon' : hrs < 19.5 ? 'Dusk' : hrs < 22 ? 'Evening' : 'Night';
+  const ph = shown;
+  const phase = ph < 5 ? 'Night' : ph < 7 ? 'Dawn' : ph < 11 ? 'Morning' : ph < 14 ? 'Midday' : ph < 17 ? 'Afternoon' : ph < 19.5 ? 'Dusk' : ph < 22 ? 'Evening' : 'Night';
   phaseEl.textContent = phase;
-  document.documentElement.dataset.phase = phase.toLowerCase();
+  const skyPhase = hrs < 5 ? 'night' : hrs < 7 ? 'dawn' : hrs < 11 ? 'morning' : hrs < 14 ? 'midday' : hrs < 17 ? 'afternoon' : hrs < 19.5 ? 'dusk' : hrs < 22 ? 'evening' : 'night';
+  document.documentElement.dataset.phase = skyPhase;
   if (barEl) barEl.style.transform = `scaleY(${p})`;
 }
 if (locked !== null) updateClock(6 + locked * 18);

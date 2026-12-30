@@ -59,6 +59,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <script is:inline>try{var t=localStorage.getItem('d2d-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
     <script is:inline>try{var a={amber:'#ffc27a',coral:'#ff9a8a',mint:'#7dffb2',sky:'#8ec8ff',lilac:'#c9a8ff',lemon:'#f2ff7a'},p=JSON.parse(localStorage.getItem('d2d-prefs-v1')||'{}');if(a[p.accent])document.documentElement.style.setProperty('--accent',a[p.accent])}catch(e){}</script>
+    <script is:inline>(function(){var d=document.documentElement,f=function(){d.classList.toggle('scrolled',(window.scrollY||0)>24)};addEventListener('scroll',f,{passive:true});f()})()</script>
     <script is:inline>try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k)){document.documentElement.dataset.auth='in';break}}}catch(e){}</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
