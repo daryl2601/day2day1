@@ -17,9 +17,22 @@ const SEED: Entry[] = [
   { id: 3, cat: 'home', amt: 14.8, day: 'demo' },
 ];
 
+const CURS = [['USD', '$'], ['NGN', '₦'], ['GBP', '£'], ['EUR', '€'], ['INR', '₹'], ['KES', 'KSh'], ['GHS', 'GH₵'], ['ZAR', 'R'], ['JPY', '¥'], ['CAD', 'CA$'], ['AUD', 'A$']] as const;
+function guessCur(): string {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const m: Record<string, string> = { 'Africa/Lagos': 'NGN', 'Africa/Nairobi': 'KES', 'Africa/Accra': 'GHS', 'Africa/Johannesburg': 'ZAR', 'Europe/London': 'GBP', 'Asia/Kolkata': 'INR', 'Asia/Calcutta': 'INR', 'Asia/Tokyo': 'JPY', 'America/Toronto': 'CAD', 'Australia/Sydney': 'AUD', 'Australia/Melbourne': 'AUD' };
+    return m[tz] ?? (tz.startsWith('Europe/') ? 'EUR' : 'USD');
+  } catch { return 'USD'; }
+}
+
 export default function Money({ demo = false }: { demo?: boolean }) {
   const [entries, setEntries] = usePersist<Entry[]>('d2d-money-v2', demo ? SEED : [], demo);
   const [amt, setAmt] = useState('');
+  const [cur, setCur] = useState('USD');
+  useEffect(() => { let c = guessCur(); try { c = localStorage.getItem('d2d-currency') || c; } catch {} setCur(c); }, []);
+  const sym = CURS.find((x) => x[0] === cur)?.[1] ?? cur;
+  const pickCur = (c: string) => { setCur(c); try { localStorage.setItem('d2d-currency', c); } catch {} };
   const day = demo ? 'demo' : today();
 
   // Smart Add can log a spend.
@@ -33,6 +46,10 @@ export default function Money({ demo = false }: { demo?: boolean }) {
   }, [demo]);
 
   const fmt = (v: number) => v.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  // The demo's sample amounts are written in dollars; scale them so they look normal in the chosen currency.
+  const RATE: Record<string, number> = { NGN: 1500, KES: 130, GHS: 15, INR: 85, JPY: 150, ZAR: 18 };
+  const k = demo ? RATE[cur] ?? 1 : 1;
+  const money = (v: number) => `${sym}${fmt(k > 1 ? Math.round(v * k / 10) * 10 : v)}`;
   const log = (cat: CatId) => {
     const v = parseFloat(amt.replace(/,/g, ''));
     if (!isFinite(v) || v <= 0) {
@@ -54,14 +71,14 @@ export default function Money({ demo = false }: { demo?: boolean }) {
 
   return (
     <div className="glass widget spot" data-tilt>
-      <div className="widget__head"><b>Spending</b><span>{demo ? 'tap to log' : week ? `${fmt(week)} this week` : 'type an amount, pick a type'}</span></div>
-      <div className="money__total"><b>{fmt(total)}</b><small>spent today</small></div>
+      <div className="widget__head"><b>Spending<select className="money__cur" value={cur} onChange={(e) => pickCur(e.target.value)} aria-label="Currency">{CURS.map((c) => <option key={c[0]} value={c[0]}>{c[0]}</option>)}</select></b><span>{demo ? 'tap to log' : week ? `${money(week)} this week` : 'type an amount, pick a type'}</span></div>
+      <div className="money__total"><b>{money(total)}</b><small>spent today</small></div>
       <div className="money__bar" aria-hidden="true">
         {by.map((c) => <i key={c.id} style={{ background: c.c, flexGrow: c.sum, flexBasis: 0 }} />)}
       </div>
       {!demo && (
         <form onSubmit={submit} style={{ margin: '14px 0 4px' }}>
-          <input className="input" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="Amount, e.g. 2500" aria-label="Amount spent" maxLength={12} />
+          <input className="input" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value)} placeholder={`Amount in ${cur}, e.g. 2500`} aria-label="Amount spent" maxLength={12} />
         </form>
       )}
       <div className="chips">
@@ -71,7 +88,7 @@ export default function Money({ demo = false }: { demo?: boolean }) {
         {todays.slice(0, 4).map((e) => (
           <li key={e.id} style={{ ['--c' as string]: label(e.cat).c }}>
             <span><i />{label(e.cat).label}</span>
-            <b>−{fmt(e.amt)} {!demo && <button aria-label="Remove entry" onClick={() => setEntries((l) => l.filter((x) => x.id !== e.id))} style={{ opacity: .5, marginLeft: 6 }}>×</button>}</b>
+            <b>−{money(e.amt)} {!demo && <button aria-label="Remove entry" onClick={() => setEntries((l) => l.filter((x) => x.id !== e.id))} style={{ opacity: .5, marginLeft: 6 }}>×</button>}</b>
           </li>
         ))}
       </ul>
