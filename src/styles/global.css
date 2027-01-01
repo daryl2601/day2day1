@@ -1170,3 +1170,31 @@ body.has-consent-bar .ad--sticky { display: none !important; }
 html.scrolled .bar { background: linear-gradient(rgb(var(--bg-rgb) / .96) 0, rgb(var(--bg-rgb) / .9) 62%, rgb(var(--bg-rgb) / 0)); padding-bottom: 38px; }
 html.scrolled .bar::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
 .money__cur { margin-left: 8px; font: inherit; font-size: .72rem; color: var(--ink-dim); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 2px 6px; }
+
+/* ---------- PDF suite: drop zone, progress, result ---------- */
+.dz { display: grid; gap: 4px; justify-items: center; text-align: center; padding: 26px 16px; border: 2px dashed var(--line-strong); border-radius: 20px; cursor: pointer; background: rgb(var(--fg) / .04); transition: border-color .2s, background .2s; }
+.dz:hover, .dz--over { border-color: var(--accent); background: rgb(var(--fg) / .08); }
+.dz:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.dz span { color: var(--ink-dim); font-size: .9rem; }
+.dz__list { margin-top: 12px; }
+.dzw .ipdf li[draggable='true'] { cursor: grab; }
+.pr { flex: 0 1 130px; } .pr .input { min-height: 40px; font-size: .9rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.job { display: grid; gap: 8px; }
+.job__bar { height: 10px; border-radius: 99px; background: rgb(var(--fg) / .12); overflow: hidden; }
+.job__bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width .25s; }
+.job__row { display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; font-size: .92rem; }
+.res { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line-strong); border-radius: 18px; background: rgb(var(--fg) / .05); }
+.res--warn { border-color: #c2570c; }
+.res__size { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.res__size b { font-size: 1.7rem; } .res__size span { color: var(--ink-dim); text-decoration: line-through; } .res__size small { color: var(--ink-dim); }
+.seg { display: flex; flex-wrap: wrap; gap: 8px 16px; } .seg label { display: inline-flex; align-items: center; gap: 6px; font-size: .92rem; color: var(--ink); } .seg small { color: var(--ink-dim); }
+.chip--on { background: var(--ink); color: var(--on-ink); }
+.warnbox { padding: 10px 14px; border-radius: 12px; border: 1px solid #c2570c; font-size: .88rem; color: var(--ink); }
+.warn { color: var(--ink); font-weight: 600; }
+.pw { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line-strong); border-radius: 16px; }
+.sigpad { width: 100%; max-width: 560px; aspect-ratio: 900 / 260; border: 1px solid var(--line-strong); border-radius: 14px; background: #fff; touch-action: none; cursor: crosshair; }
+.pv { position: relative; max-width: 640px; width: 100%; line-height: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; touch-action: none; }
+.pv canvas { width: 100%; height: auto; display: block; }
+.pv__sig { position: absolute; cursor: grab; outline: 2px dashed var(--accent); outline-offset: 2px; touch-action: none; user-select: none; }
+.pv__sig:focus-visible { outline: 3px solid var(--accent); }

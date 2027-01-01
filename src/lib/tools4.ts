@@ -21,7 +21,7 @@ const kbTool = (n: number, forWhat: string, tip: string): ToolDef => ({
 });
 
 const pdfTool = (mb: number, tip: string): ToolDef => ({
-  slug: `compress-pdf-under-${mb}mb`, name: `Compress PDF Under ${mb}MB`, short: `Shrink a PDF to fit a ${mb} MB upload limit.`, icon: '📄', group: 'File tools',
+  ...(mb === 1 ? { canonicalSlug: 'compress-pdf-to-1mb' } : {}), slug: `compress-pdf-under-${mb}mb`, name: `Compress PDF Under ${mb}MB`, short: `Shrink a PDF to fit a ${mb} MB upload limit.`, icon: '📄', group: 'File tools',
   title: `Compress PDF Under ${mb}MB Online, Free and Private`,
   description: `Make a PDF smaller than ${mb} MB for job portals, school and visa forms. Runs in your browser, nothing is uploaded. Read the quality note first.`,
   intro: [
@@ -77,7 +77,7 @@ export const NEW_FILE_TOOLS: ToolDef[] = [
     intro: ['Applications often ask for one PDF, while your documents are spread over several files. This tool joins them into a single PDF in the order you choose.', 'Use the arrows to put the files in order, then merge. Your files never leave your device.'],
     steps: ['Add two or more PDFs.', 'Use the up and down arrows to set the order.', 'Remove any file you added by mistake.', 'Tap Merge PDFs, then download the result.'],
     tips: ['Name your files with numbers first (1, 2, 3) so they are easy to order.', 'Merging keeps text selectable. Nothing is turned into pictures.', 'If the merged file is too big for a portal, shrink it with Compress PDF.', 'Password protected files must be unlocked first.'],
-    faq: [{ q: 'Can I change the page order inside one PDF?', a: 'Not yet. You can reorder whole files, and split a document into files first if you need a different page order.' }, { q: 'Is there a size limit?', a: 'No fixed limit, but very large files can be slow on older phones.' }, FAQ_PRIV, FAQ_FREE],
+    faq: [{ q: 'Can I use only some pages of a file?', a: 'Yes. Type a page range such as 1-3,5 next to a file to use only those pages. To reorder pages inside one file, split it first and merge the parts in the order you want.' }, { q: 'Is there a size limit?', a: 'No fixed limit, but very large files can be slow on older phones.' }, FAQ_PRIV, FAQ_FREE],
   },
   pdfTool(1, 'For a 1 MB limit, scanned pages at normal size usually fit. Photos of documents shrink more than you expect.'),
   pdfTool(2, 'If you have a few large photo pages, this limit is usually reachable with little visible change.'),

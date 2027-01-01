@@ -25,6 +25,7 @@ export default function LeadPopup() {
   }, []);
 
   useEffect(() => {
+    if (location.pathname.startsWith('/tools/')) return; // never interrupt someone who is working with a file
     try {
       if (localStorage.getItem(JOINED)) return;
       const seen = Number(localStorage.getItem(SEEN) || 0);

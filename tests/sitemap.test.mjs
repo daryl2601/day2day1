@@ -23,7 +23,10 @@ test('no duplicates', { skip: !ready }, () => assert.equal(new Set(locs).size, l
 test('every tool page is listed, and counts match', { skip: !ready }, () => {
   const toolDirs = readdirSync(new URL('tools/', dist), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const listed = locs.filter((u) => /\/tools\/[^/]+\/$/.test(u));
-  assert.equal(listed.length, toolDirs.length);
+  // a page that names another page as its canonical is a deliberate near duplicate and stays out of the sitemap
+  const dupes = toolDirs.filter((d) => { const h = readFileSync(new URL(`tools/${d}/index.html`, dist), 'utf8'); const c = h.match(/<link rel="canonical" href="([^"]+)"/)?.[1]; return c && !c.endsWith(`/tools/${d}/`); });
+  assert.equal(listed.length, toolDirs.length - dupes.length);
+  for (const d of dupes) assert.ok(!locs.includes(`https://day2day.fun/tools/${d}/`), d);
 });
 
 test('noindexed pages stay out of the sitemap', { skip: !ready }, () => {

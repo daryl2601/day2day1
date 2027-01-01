@@ -22,6 +22,8 @@ import KindNote from '../../components/tools/KindNote.tsx';
 import GratitudeJar from '../../components/tools/GratitudeJar.tsx';
 import ImagePdf from '../../components/tools/ImagePdf.tsx';
 import FileTool from '../../components/tools/FileTools.tsx';
+import PdfSuite from '../../components/tools/pdf/PdfSuite.tsx';
+import { PDF_SUITE_SLUGS } from '../../lib/pdfslugs';
 import ImageCompress from '../../components/tools/ImageCompress.tsx';
 import QrCode from '../../components/tools/QrCode.tsx';
 import WordCount from '../../components/tools/WordCount.tsx';
@@ -31,16 +33,16 @@ import { TOOLS, MORE, type ToolDef } from '../../lib/tools';
 export function getStaticPaths() { return TOOLS.map((t) => ({ params: { slug: t.slug }, props: { t } })); }
 const { t } = Astro.props as { t: ToolDef };
 const more = MORE[t.slug];
-const related = TOOLS.filter((o) => o.slug !== t.slug && o.group === t.group).concat(TOOLS.filter((o) => o.slug !== t.slug && o.group !== t.group)).slice(0, 3);
-const url = `https://day2day.fun/tools/${t.slug}`;
+const related = TOOLS.filter((o) => o.slug !== t.slug && o.group === t.group).concat(TOOLS.filter((o) => o.slug !== t.slug && o.group !== t.group)).slice(0, 4);
+const url = `https://day2day.fun/tools/${t.canonicalSlug ?? t.slug}/`;
 const schema = [
-  { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, url, description: t.description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, inLanguage: 'en' },
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, url, description: t.description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, inLanguage: 'en' },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   { '@context': 'https://schema.org', '@type': 'HowTo', name: `How to use the ${t.name}`, step: t.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Tools', '/tools/'], [t.name, `/tools/${t.slug}/`]].map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: new URL(h, 'https://day2day.fun').toString() })) },
 ];
 ---
-<Base title={`${t.title} · day2day`} description={t.description} sky={0.4} schema={schema}>
+<Base title={`${t.title} · day2day`} description={t.description} sky={0.4} schema={schema} canonicalPath={t.canonicalSlug ? `/tools/${t.canonicalSlug}/` : undefined}>
   <main id="main" class="tool-page wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true"> / </span><a href="/tools/">Tools</a><span aria-hidden="true"> / </span><span aria-current="page">{t.name}</span></nav>
     <header class="tool-head">
@@ -67,7 +69,8 @@ const schema = [
       {t.slug === 'savings-goal-calculator' && <Savings client:load />}
       {t.slug === 'split-bill-calculator' && <SplitBill client:load />}
       {t.slug === 'image-to-pdf' && <ImagePdf client:load />}
-      {t.group === 'File tools' && !['image-to-pdf', 'image-compressor'].includes(t.slug) && <FileTool slug={t.slug} client:load />}
+      {PDF_SUITE_SLUGS.includes(t.slug) && <PdfSuite slug={t.slug} client:load />}
+      {t.group === 'File tools' && !['image-to-pdf', 'image-compressor', ...PDF_SUITE_SLUGS].includes(t.slug) && <FileTool slug={t.slug} client:load />}
       {t.slug === 'image-compressor' && <ImageCompress client:load />}
       {t.slug === 'qr-code-generator' && <QrCode client:load />}
       {t.slug === 'word-counter' && <WordCount client:load />}

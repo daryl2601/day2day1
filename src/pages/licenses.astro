@@ -1,0 +1,34 @@
+---
+import Info from '../layouts/Info.astro';
+const rows: [string, string, string][] = [
+  ['pdf-lib', 'MIT', 'Merging, splitting, signing and rebuilding PDF files'],
+  ['PDF.js (pdfjs-dist)', 'Apache-2.0', 'Reading and drawing PDF pages'],
+  ['JSZip', 'MIT (dual licensed MIT or GPL-3.0-or-later; used under MIT)', 'Packing several results into one ZIP'],
+  ['heic2any', 'MIT', 'Converting HEIC photos. It bundles libheif, which is LGPL-3.0'],
+  ['Astro, React, React DOM', 'MIT', 'The site framework'],
+  ['Three.js', 'MIT', 'The animated sky and scene'],
+  ['GSAP', 'GreenSock Standard "no charge" licence', 'Animation'],
+  ['Lenis', 'MIT', 'Smooth scrolling'],
+  ['lottie-web', 'MIT', 'Animated tool icons'],
+  ['qrcode-generator', 'MIT', 'The QR code tool'],
+  ['Supabase JS', 'MIT', 'Optional sign-in and sync'],
+  ['Inter, Plus Jakarta Sans, Instrument Serif, IBM Plex Mono', 'SIL Open Font License 1.1', 'Fonts, served from our own domain'],
+];
+---
+<Info title="Open source licences · day2day" description="The open source software that runs day2day and its licences, including the PDF and image tools." h1="Open source licences">
+  <p class="lead-doc">Last updated 1 January 2027. day2day is built on open source software. Thank you to everyone who maintains it. Each project remains under its own licence and copyright.</p>
+  <h2>What we use</h2>
+  <ul>{rows.map(([n, l, u]) => <li><b>{n}</b>: {l}. {u}.</li>)}</ul>
+  <h2>Notes</h2>
+  <p>libheif, bundled inside heic2any, is licensed under the GNU Lesser General Public License v3.0. It is loaded as a separate script only when you convert a HEIC photo, and you may replace it. Full licence texts are published by each project at the links below.</p>
+  <ul>
+    <li><a href="https://github.com/Hopding/pdf-lib/blob/master/LICENSE.md" rel="noopener">pdf-lib licence</a></li>
+    <li><a href="https://github.com/mozilla/pdf.js/blob/master/LICENSE" rel="noopener">PDF.js licence</a></li>
+    <li><a href="https://github.com/Stuk/jszip/blob/main/LICENSE.markdown" rel="noopener">JSZip licence</a></li>
+    <li><a href="https://github.com/alexcorvi/heic2any/blob/master/LICENSE" rel="noopener">heic2any licence</a></li>
+    <li><a href="https://github.com/strukturag/libheif/blob/master/COPYING" rel="noopener">libheif licence</a></li>
+    <li><a href="https://openfontlicense.org/" rel="noopener">SIL Open Font License</a></li>
+  </ul>
+  <h2>Privacy of the file tools</h2>
+  <p>The PDF and image tools run inside your browser. Files are read from your device, processed in memory and handed back to you. They are not uploaded. The libraries above are downloaded only when you use a tool that needs them.</p>
+</Info>

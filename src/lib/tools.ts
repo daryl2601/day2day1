@@ -1,11 +1,12 @@
 export interface ToolDef {
   slug: string; name: string; short: string; icon: string; group: 'Say it right' | 'Food & home' | 'Kindness & joy' | 'Daily habits' | 'Daily fun' | 'Money & everyday' | 'Files & documents' | 'File tools';
-  title: string; description: string; intro: string[]; steps: string[]; tips: string[]; faq: { q: string; a: string }[];
+  title: string; description: string; /** Another tool page that is the main version of this one; this page points search engines there. */ canonicalSlug?: string; intro: string[]; steps: string[]; tips: string[]; faq: { q: string; a: string }[];
 }
 
 import { NEW_TOOLS, NEW_MORE } from './tools2';
 import { FILE_TOOLS, FILE_MORE } from './tools3';
 import { NEW_FILE_TOOLS, NEW_FILE_MORE } from './tools4';
+import { PDF_SUITE_TOOLS, PDF_SUITE_MORE } from './tools5';
 export const GROUPS: ToolDef['group'][] = ['Say it right', 'Food & home', 'Kindness & joy', 'Daily habits', 'Daily fun', 'Money & everyday', 'Files & documents', 'File tools'];
 
 const BASE_TOOLS: ToolDef[] = [
@@ -171,7 +172,7 @@ const BASE_TOOLS: ToolDef[] = [
   },
 ];
 
-export const TOOLS: ToolDef[] = [...NEW_TOOLS, ...FILE_TOOLS, ...NEW_FILE_TOOLS, ...BASE_TOOLS];
+export const TOOLS: ToolDef[] = [...NEW_TOOLS, ...FILE_TOOLS, ...PDF_SUITE_TOOLS, ...NEW_FILE_TOOLS, ...BASE_TOOLS];
 
 export const bySlug = (s: string) => TOOLS.find((t) => t.slug === s);
 export const wordCount = (t: ToolDef) => [...t.intro, ...t.steps, ...t.tips, ...t.faq.flatMap((f) => [f.q, f.a]), ...(MORE[t.slug]?.p ?? [])].join(' ').split(/\s+/).length;
@@ -181,6 +182,7 @@ export const MORE: Record<string, { h: string; p: string[] }> = {
   ...NEW_MORE,
   ...FILE_MORE,
   ...NEW_FILE_MORE,
+  ...PDF_SUITE_MORE,
   'habit-tracker': { h: 'Why streaks work', p: ['Psychologists call it the goal-gradient effect: the closer we feel to a goal, the harder we try. A streak counter makes progress visible every single day, which keeps motivation alive long after the first week of enthusiasm has faded.', 'A tracker also gives you honest data. After a month you can see which habits you actually keep, at which time of day, and on which days you tend to slip. That is far more useful than guessing, and it lets you design a routine around your real life instead of an ideal one.'] },
   'pomodoro-timer': { h: 'Who the Pomodoro method suits', p: ['Students use it to revise without burning out. Developers and designers use it to protect deep work from messages and meetings. Writers use it to get words on the page. Anyone who finds big tasks intimidating can use it to start, because committing to only 25 minutes feels almost too easy to refuse.', 'The method also trains attention. Each session is a small rehearsal in doing one thing at a time, and over weeks that rehearsal makes it easier to focus even outside the timer.'] },
   'invoice-generator': { h: 'Invoice or receipt: which one do you need?', p: ['An invoice asks for payment. It lists what you delivered, the amount due and when you expect to be paid. A receipt confirms payment. It shows what was paid, when and how, and gives your customer proof of purchase. Many small businesses need both, and getting them right builds trust and helps with record keeping and tax time.', 'Clear documents also help you get paid faster. Clients are more likely to pay promptly when the amount, due date and payment method are obvious, and when the invoice looks professional and arrives straight after the work is done.'] },
@@ -200,6 +202,7 @@ const LIFE_MAP: Record<string, [Life, number]> = {
   'habit-tracker': ['Plan my day', 1], 'pomodoro-timer': ['Plan my day', 2], 'gratitude-jar': ['Plan my day', 3], 'kind-act-of-the-day': ['Plan my day', 4],
   'savings-goal-calculator': ['Money', 1], 'split-bill-calculator': ['Money', 2], 'market-list-budget': ['Money', 3],
   'qr-code-generator': ['Work', 1], 'word-counter': ['Work', 2], 'invoice-generator': ['Work', 3], 'cv-line-booster': ['Work', 4], 'whatsapp-link-generator': ['Work', 5],
+  'compress-pdf': ['File tools', 0.1], 'compress-pdf-to-200kb': ['File tools', 0.2], 'compress-pdf-to-100kb': ['File tools', 0.3], 'compress-pdf-to-1mb': ['File tools', 0.4], 'split-pdf': ['File tools', 0.6], 'sign-pdf': ['File tools', 0.7], 'pdf-to-jpg': ['File tools', 0.8],
   'image-to-pdf': ['File tools', 1], 'image-compressor': ['File tools', 2], 'compress-image-to-100kb': ['File tools', 3], 'compress-image-to-200kb': ['File tools', 4], 'compress-image-to-50kb': ['File tools', 5], 'compress-image-to-20kb': ['File tools', 6], 'heic-to-jpg': ['File tools', 7], 'webp-to-jpg': ['File tools', 8], 'webp-to-png': ['File tools', 9], 'merge-pdf': ['File tools', 10], 'compress-pdf-under-1mb': ['File tools', 11], 'compress-pdf-under-2mb': ['File tools', 12], 'passport-photo-resizer': ['File tools', 13],
   'whats-for-dinner': ['Home', 1], 'house-chore-rota': ['Home', 2], 'data-usage-estimator': ['Home', 3],
   'daily-word-game': ['Fun', 1], 'spin-the-wheel': ['Fun', 2], 'kind-note-card': ['Fun', 3],
