@@ -24,6 +24,8 @@ interface Props {
   ogType?: 'website' | 'article';
   ogImage?: string;
   scene3d?: boolean;
+  /** Path of the main version of this page, when this one is a near duplicate. */
+  canonicalPath?: string;
 }
 const {
   title = 'day2day — a whole day, in your pocket',
@@ -35,6 +37,7 @@ const {
   ogType = 'website',
   ogImage: ogImg,
   scene3d = false,
+  canonicalPath,
 } = Astro.props;
 const gsc = import.meta.env.PUBLIC_GSC_VERIFICATION;
 const adsense = import.meta.env.PUBLIC_ADSENSE_CLIENT;
@@ -52,7 +55,7 @@ const links = [
   { href: '/today/', label: 'My day', icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>', keep: true },
 ];
 const graph = noindex ? [] : [...siteSchema, ...schema];
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
 <html lang="en">

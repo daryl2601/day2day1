@@ -13,9 +13,9 @@ export function sitemapEntries(): Entry[] {
   const guides = ALL.filter(isIndexable);
   const latestGuide = guides[0]?.date ?? INFO_DATE;
   const entries: Entry[] = [
-    ...['/', '/about/', '/how-it-works/', '/faq/', '/pricing/', '/tools/', '/contact/', '/privacy/', '/terms/', '/cookies/', '/accessibility/', '/security/'].map((p) => ({ loc: p, lastmod: p === '/' ? latestGuide : INFO_DATE })),
+    ...['/', '/about/', '/how-it-works/', '/faq/', '/pricing/', '/tools/', '/contact/', '/privacy/', '/terms/', '/cookies/', '/accessibility/', '/security/', '/licenses/'].map((p) => ({ loc: p, lastmod: p === '/' ? latestGuide : INFO_DATE })),
     { loc: '/blog/', lastmod: latestGuide },
-    ...TOOLS.map((t) => ({ loc: `/tools/${t.slug}/`, lastmod: INFO_DATE })),
+    ...TOOLS.filter((t) => !t.canonicalSlug).map((t) => ({ loc: `/tools/${t.slug}/`, lastmod: INFO_DATE })),
     ...guides.map((p) => ({ loc: `/blog/${p.slug}/`, lastmod: p.date })),
   ];
   return entries.map((e) => ({ loc: SITE + e.loc, lastmod: e.lastmod }));
