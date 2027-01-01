@@ -7,7 +7,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: { reduced: boolean 
   try {
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !coarse, powerPreference: 'high-performance' });
   } catch { return null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1 : 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.25 : 1.75));
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
@@ -16,7 +16,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: { reduced: boolean 
 
   const uni = { uTime: { value: 0 }, uA: { value: new THREE.Color('#ffc27a') }, uB: { value: new THREE.Color('#ff5d73') }, uK: { value: 0.5 } };
   const orb = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.25, coarse ? 14 : 28),
+    new THREE.IcosahedronGeometry(1.25, coarse ? 32 : 64),
     new THREE.ShaderMaterial({
       uniforms: uni,
       vertexShader: /* glsl */ `
@@ -86,11 +86,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: { reduced: boolean 
 
   let s = 0, sSmooth = 0, running = true, raf = 0;
   const clock = new THREE.Clock();
-  let lastF = 0;
-  const frame = (now = 0) => {
+  const frame = () => {
     raf = requestAnimationFrame(frame);
-    if (!running || now - lastF < (coarse ? 33 : 16)) return;
-    lastF = now;
+    if (!running) return;
     const t = clock.getElapsedTime();
     s = Math.min(1, Math.max(0, scrollY / maxScroll));
     sSmooth += (s - sSmooth) * 0.06;

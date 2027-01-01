@@ -191,21 +191,18 @@ export function createSky(canvas: HTMLCanvasElement, opts: { reducedMotion: bool
     gl.uniform1f(uStars, s.stars);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    // Writing a CSS variable on <html> restyles the whole page, so do it rarely, and never over a colour the person picked.
-    if (now - lastAccent > 500 && !userAccent()) {
+    // Same look, but the page-wide colour variable is written a few times a second, not every frame (that restyled the whole page).
+    if (now - lastAccent > 120 && !userAccent()) {
       lastAccent = now;
       const c = `rgb(${Math.round(s.orb[0] * 255)} ${Math.round(s.orb[1] * 255)} ${Math.round(s.orb[2] * 255)})`;
       if (c !== lastColor) { lastColor = c; document.documentElement.style.setProperty('--accent', c); }
     }
   }
 
-  let lastDraw = 0;
   const loop = (now: number) => {
     if (!running) return;
-    raf = requestAnimationFrame(loop);
-    if (now - lastDraw < 33) return; // 30 fps is plenty for a soft sky and leaves the main thread free for scrolling
-    lastDraw = now;
     draw(now);
+    raf = requestAnimationFrame(loop);
   };
   const start = () => {
     if (running || opts.reducedMotion) return;
