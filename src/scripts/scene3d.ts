@@ -73,8 +73,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: { reduced: boolean 
   scene.add(dust);
 
   let W = 0, H = 0;
-  const resize = () => { W = innerWidth; H = innerHeight; renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); };
-  resize(); addEventListener('resize', resize);
+  let maxScroll = 1;
+  const resize = () => { W = innerWidth; H = innerHeight; maxScroll = Math.max(1, document.documentElement.scrollHeight - H); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); };
+  resize(); addEventListener('resize', resize); addEventListener('load', resize); setTimeout(resize, 2500);
 
   let mx = 0, my = 0, tx = 0, ty = 0;
   addEventListener('pointermove', (e) => { tx = e.clientX / W - 0.5; ty = e.clientY / H - 0.5; }, { passive: true });
@@ -89,8 +90,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: { reduced: boolean 
     raf = requestAnimationFrame(frame);
     if (!running) return;
     const t = clock.getElapsedTime();
-    const max = Math.max(1, document.documentElement.scrollHeight - H);
-    s = Math.min(1, Math.max(0, scrollY / max));
+    s = Math.min(1, Math.max(0, scrollY / maxScroll));
     sSmooth += (s - sSmooth) * 0.06;
     mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
 
