@@ -152,9 +152,6 @@ export function createSky(canvas: HTMLCanvasElement, opts: { reducedMotion: bool
     mouse.ty = 1 - e.clientY / window.innerHeight;
   };
 
-  let lastAccent = 0, lastColor = '', pickedAt = 0, picked = false;
-  const userAccent = () => { const n = performance.now(); if (n - pickedAt > 2000) { pickedAt = n; try { picked = !!JSON.parse(localStorage.getItem('d2d-prefs-v1') || '{}').accent; } catch { picked = false; } } return picked; };
-
   function draw(now: number) {
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
     last = now;
@@ -191,21 +188,16 @@ export function createSky(canvas: HTMLCanvasElement, opts: { reducedMotion: bool
     gl.uniform1f(uStars, s.stars);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    // Writing a CSS variable on <html> restyles the whole page, so do it rarely, and never over a colour the person picked.
-    if (now - lastAccent > 500 && !userAccent()) {
-      lastAccent = now;
-      const c = `rgb(${Math.round(s.orb[0] * 255)} ${Math.round(s.orb[1] * 255)} ${Math.round(s.orb[2] * 255)})`;
-      if (c !== lastColor) { lastColor = c; document.documentElement.style.setProperty('--accent', c); }
-    }
+    document.documentElement.style.setProperty(
+      '--accent',
+      `rgb(${Math.round(s.orb[0] * 255)} ${Math.round(s.orb[1] * 255)} ${Math.round(s.orb[2] * 255)})`
+    );
   }
 
-  let lastDraw = 0;
   const loop = (now: number) => {
     if (!running) return;
-    raf = requestAnimationFrame(loop);
-    if (now - lastDraw < 33) return; // 30 fps is plenty for a soft sky and leaves the main thread free for scrolling
-    lastDraw = now;
     draw(now);
+    raf = requestAnimationFrame(loop);
   };
   const start = () => {
     if (running || opts.reducedMotion) return;
