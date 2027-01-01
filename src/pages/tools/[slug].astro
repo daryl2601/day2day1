@@ -98,18 +98,19 @@ const schema = [
 </Base>
 <script>
   import { track } from '../../lib/track';
+  import { recordRecent } from '../../lib/recent';
   const app = document.querySelector<HTMLElement>('.tool-app');
   const tool = location.pathname.split('/').filter(Boolean).pop();
   if (app && tool) {
     let started = false;
-    const start = () => { if (!started) { started = true; track('tool_start', { tool }); } };
+    const start = () => { if (!started) { started = true; track('tool_start', { tool }); recordRecent(tool); } };
     app.addEventListener('pointerdown', start); app.addEventListener('keydown', start);
     // "complete" means the person took the result: download, copy, share or save. Nothing typed is ever sent.
     app.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('a,button');
       const t = (b?.textContent || '').toLowerCase();
       if (!b) return;
-      if (b.matches('a[download]') || /download|save pdf/.test(t)) { track('result_download', { tool }); track('download_copy', { tool }); track('tool_complete', { tool }); }
+      if (b.matches('a[download]') || /download|save pdf/.test(t)) { track('result_download', { tool }); track('download_copy', { tool }); track('tool_complete', { tool }); dispatchEvent(new Event('d2d:success')); }
       else if (/copy|share|send|open in whatsapp/.test(t)) { track('download_copy', { tool }); track('tool_complete', { tool }); }
     });
   }

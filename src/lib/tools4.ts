@@ -21,7 +21,7 @@ const kbTool = (n: number, forWhat: string, tip: string): ToolDef => ({
 });
 
 const pdfTool = (mb: number, tip: string): ToolDef => ({
-  ...(mb === 1 ? { canonicalSlug: 'compress-pdf-to-1mb' } : {}), slug: `compress-pdf-under-${mb}mb`, name: `Compress PDF Under ${mb}MB`, short: `Shrink a PDF to fit a ${mb} MB upload limit.`, icon: '📄', group: 'File tools',
+  slug: `compress-pdf-under-${mb}mb`, name: `Compress PDF Under ${mb}MB`, short: `Shrink a PDF to fit a ${mb} MB upload limit.`, icon: '📄', group: 'File tools',
   title: `Compress PDF Under ${mb}MB Online, Free and Private`,
   description: `Make a PDF smaller than ${mb} MB for job portals, school and visa forms. Runs in your browser, nothing is uploaded. Read the quality note first.`,
   intro: [

@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import { useEffect, useState } from 'react';
 import { usePersist } from '../lib/persist';
 
@@ -36,14 +37,14 @@ export default function Reminders() {
   return (
     <section className="widget glass" aria-labelledby="rem-h">
       <div className="widget__head"><b id="rem-h">Reminders</b><span>{list.filter((r) => r.on).length} on</span></div>
-      {banner && <p className="notice notice--ok" role="alert">⏰ {banner} <button onClick={() => setBanner('')} aria-label="Dismiss">✕</button></p>}
+      {banner && <p className="notice notice--ok" role="alert"><Icon name="clock" size={16} /> {banner} <button onClick={() => setBanner('')} aria-label="Dismiss"><Icon name="x" size={14} /></button></p>}
       {perm === 'default' && <button className="btn btn--ghost" onClick={ask}>Allow notifications</button>}
       {perm === 'denied' && <p className="hint">Notifications are blocked in your browser. Reminders will show here while the page is open.</p>}
       <ul className="remlist">
         {list.map((r) => (
           <li key={r.id}>
             <label><input type="checkbox" checked={r.on} onChange={() => setList((p) => p.map((x) => (x.id === r.id ? { ...x, on: !x.on } : x)))} /> <b>{r.at}</b> {r.label}</label>
-            <button aria-label={`Delete ${r.label}`} onClick={() => setList((p) => p.filter((x) => x.id !== r.id))}>✕</button>
+            <button aria-label={`Delete ${r.label}`} onClick={() => setList((p) => p.filter((x) => x.id !== r.id))}><Icon name="x" size={14} /></button>
           </li>
         ))}
       </ul>

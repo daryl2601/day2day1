@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { Intent } from '../lib/intent';
 import { usePersist, today, dayDiff } from '../lib/persist';
+import { Glyph } from './Icon';
 
 const HABITS = [
   { id: 'water', icon: '💧', name: 'Drink water', note: '8 glasses', c: '#6fd3ff', seed: 12 },
@@ -56,7 +57,7 @@ export default function Habits({ demo = false }: { demo?: boolean }) {
                   <circle className="bg" cx="26" cy="26" r="22" />
                   <circle className="fg" cx="26" cy="26" r="22" />
                 </svg>
-                <span aria-hidden="true">{h.icon}</span>
+                <span aria-hidden="true"><Glyph e={h.icon} /></span>
               </span>
               <span><b>{h.name}</b><small>{h.note}</small></span>
               <span className="streak"><em>{streak}</em> day streak</span>
@@ -66,7 +67,7 @@ export default function Habits({ demo = false }: { demo?: boolean }) {
       </div>
       <div className="progress" role="status" aria-live="polite">
         <div className="progress__bar"><i style={{ width: `${pct}%` }} /></div>
-        <span>{count}/{HABITS.length} {count === HABITS.length ? '· lovely day ✨' : 'done'}</span>
+        <span>{count}/{HABITS.length} {count === HABITS.length ? '· lovely day' : 'done'}</span>
       </div>
     </div>
   );

@@ -159,7 +159,7 @@ export const STARTERS = ['I want to be successful', 'Help me focus today', 'I fe
 
 export const openingMessage = (part: Part): Msg => ({
   role: 'dayo',
-  text: `${GREETING[part].split('.')[0].split('?')[0]}! I’m Dayo. Tell me what’s on your mind: a goal, a worry, or how today is going. I’ll listen first.`,
+  text: `${GREETING[part].split('.')[0].split('?')[0]}! I’m Dayo. Ask me anything or tell me what’s on your mind: a goal, a worry, or how today is going. I can answer right now, no sign-in needed.`,
   quick: STARTERS.slice(0, 3),
 });
 

@@ -9,12 +9,15 @@ import AuthCard from '../components/AuthCard.tsx';
 import SmartAdd from '../components/SmartAdd.tsx';
 import WishWall from '../components/WishWall.tsx';
 import ToolIcon from '../components/ToolIcon.tsx';
+import Icon from '../components/Icon.tsx';
 import PinnedBar from '../components/PinnedBar.tsx';
+import MyDayPeek from '../components/MyDayPeek.tsx';
+import Dock from '../components/Dock.tsx';
 import { TOOLS } from '../lib/tools';
 import { ALL, postCover, catLabel } from '../lib/posts';
 
-const ticker = ['habits', 'focus', 'spending', 'quick lists', 'mood', 'free forever basics', 'works offline-ish', 'your data stays yours', 'built for real days'];
-const TREND = ['image-to-pdf', 'say-it-right', 'qr-code-generator', 'whats-for-dinner', 'image-compressor', 'cv-line-booster'].map((s) => TOOLS.find((t) => t.slug === s)!).filter(Boolean);
+const ticker = ['habits', 'focus', 'spending', 'quick lists', 'mood', 'free forever basics', 'your data stays yours', 'built for real days'];
+const TREND = ['compress-pdf', 'merge-pdf', 'heic-to-jpg', 'image-to-pdf', 'qr-code-generator', 'invoice-generator'].map((s) => TOOLS.find((t) => t.slug === s)!).filter(Boolean);
 const latest = [...ALL].slice(0, 3);
 const year = new Date().getFullYear();
 ---
@@ -58,6 +61,8 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
+    <div class="wrap peekwrap"><MyDayPeek client:load /><Dock client:idle compact /></div>
+
     <div class="marquee" aria-hidden="true">
       <div class="marquee__track">
         {[...ticker, ...ticker, ...ticker, ...ticker].map((t) => <span>{t}</span>)}
@@ -68,8 +73,8 @@ const year = new Date().getFullYear();
     <section class="trend" id="trending" aria-labelledby="trend-h">
       <div class="wrap">
         <div class="trend__head">
-          <h2 id="trend-h" class="display">Top tools <em>right now</em></h2>
-          <p class="lead">The ones people open first. Every tool is free and works without an account.</p>
+          <h2 id="trend-h" class="display">Top tools, <em>worldwide.</em></h2>
+          <p class="lead">The ones people open first, wherever they are. Free, private, and no account needed.</p>
         </div>
         <ol class="trend__rail" role="list">
           {TREND.map((t, i) => (
@@ -86,6 +91,13 @@ const year = new Date().getFullYear();
         </ol>
         <div class="trend__more"><a class="btn" href="/tools/">See all {TOOLS.length} tools</a><a class="btn btn--ghost" href="/blog/">Read the blog</a></div>
       </div>
+    </section>
+
+    <section class="wrap facts" aria-label="Good to know">
+      <div class="glass fact"><span aria-hidden="true"><Icon name="check" size={22} /></span><h3>Free, no account to start</h3><p>Every tool opens and works straight away. No sign-up, no watermark, no limit.</p></div>
+      <div class="glass fact"><span aria-hidden="true"><Icon name="users" size={22} /></span><h3>One login for everything</h3><p>Sign in once and My day, your favourites and your settings follow you to every device.</p></div>
+      <div class="glass fact"><span aria-hidden="true"><Icon name="wifioff" size={22} /></span><h3>What works offline</h3><p>File tools run in your browser. Once a tool has loaded, it keeps working if your signal drops. Weather, sync and Dayo’s full AI need a connection.</p></div>
+      <div class="glass fact"><span aria-hidden="true"><Icon name="spark" size={22} /></span><h3>Dayo answers before you sign in</h3><p>Ask Dayo anything right now and get an answer on your device. Sign in later for the full AI.</p></div>
     </section>
 
     <div id="toolkit"></div>
@@ -180,13 +192,13 @@ const year = new Date().getFullYear();
           <h2 id="bento-h" class="display" data-split>Everyday tools, <em>one calm place.</em></h2>
         </div>
         <div class="bento" data-stagger>
-          <article class="glass tile tile--wide spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">🌱</div><h3>Habits &amp; rituals</h3><p>Streaks that forgive, rings that close, reminders that are actually kind.</p></div></article>
-          <article class="glass tile spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">⏱️</div><h3>Focus timer</h3><p>Deep-work blocks and real breaks.</p></div></article>
-          <article class="glass tile spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">🧾</div><h3>Money diary</h3><p>Spending, bills and goals in plain colours.</p></div></article>
-          <article class="glass tile tile--wide spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">🗒️</div><h3>Notes &amp; lists</h3><p>Fast capture, shared lists for the household, nothing to set up.</p></div></article>
-          <article class="glass tile spot"><span class="tag tag--live">Live</span><div><div class="tile__icon">🌦️</div><h3>Day at a glance</h3><p>Live weather, air, sunrise and a plan that fits, on <a href="/today/">My day</a>.</p></div></article>
-          <article class="glass tile spot"><span class="tag">Later</span><div><div class="tile__icon">🤝</div><h3>Shared days</h3><p>Plan with family, friends or flatmates.</p></div></article>
-          <article class="glass tile spot"><span class="tag">Later</span><div><div class="tile__icon">📴</div><h3>Offline-first</h3><p>Built for patchy data and low-end phones.</p></div></article>
+          <article class="glass tile tile--wide spot"><span class="tag tag--live">Live</span><div><div class="tile__icon"><Icon name="sprout" size={30} /></div><h3>Habits &amp; rituals</h3><p>Streaks that forgive, rings that close, reminders that are actually kind.</p></div></article>
+          <article class="glass tile spot"><span class="tag tag--live">Live</span><div><div class="tile__icon"><Icon name="timer" size={30} /></div><h3>Focus timer</h3><p>Deep-work blocks and real breaks.</p></div></article>
+          <article class="glass tile spot"><span class="tag tag--live">Live</span><div><div class="tile__icon"><Icon name="receipt" size={30} /></div><h3>Money diary</h3><p>Spending, bills and goals in plain colours.</p></div></article>
+          <article class="glass tile tile--wide spot"><span class="tag tag--live">Live</span><div><div class="tile__icon"><Icon name="note" size={30} /></div><h3>Notes &amp; lists</h3><p>Fast capture, shared lists for the household, nothing to set up.</p></div></article>
+          <article class="glass tile spot"><span class="tag tag--live">Live</span><div><div class="tile__icon"><Icon name="cloudsun" size={30} /></div><h3>Day at a glance</h3><p>Live weather, air, sunrise and a plan that fits, on <a href="/today/">My day</a>.</p></div></article>
+          <article class="glass tile spot"><span class="tag">Later</span><div><div class="tile__icon"><Icon name="users" size={30} /></div><h3>Shared days</h3><p>Plan with family, friends or flatmates.</p></div></article>
+          <article class="glass tile spot"><span class="tag">Later</span><div><div class="tile__icon"><Icon name="wifioff" size={30} /></div><h3>Offline-first</h3><p>Built for patchy data and low-end phones.</p></div></article>
         </div>
       </div>
     </section>
@@ -208,6 +220,23 @@ const year = new Date().getFullYear();
     <section class="wrap wall-wrap"><WishWall client:visible={{ rootMargin: '500px' }} /></section>
 
     <!-- NIGHT / JOIN -->
+
+<section class="join" id="join" data-nav data-guest>
+      <div class="wrap join__grid">
+        <div>
+          <span class="chapter__time">Night</span>
+          <h2 class="display" data-split>Keep your day <em>with you.</em></h2>
+          <p class="lead" data-reveal>An account is optional. One login keeps your streaks, favourites, plan and settings in sync on every device.</p>
+          <ul class="perks" data-reveal>
+            <li>Your day and habits saved in the cloud</li>
+            <li>One confirmation email, nothing spammy</li>
+            <li>Leave any time and take your data with you</li>
+          </ul>
+        </div>
+        <div data-reveal><AuthCard client:load /></div>
+      </div>
+    </section>
+
         <!-- BLOG -->
     <section class="homeblog" id="blog" aria-labelledby="hb-h">
       <div class="wrap">
@@ -222,22 +251,6 @@ const year = new Date().getFullYear();
             </a></li>
           ))}
         </ul>
-      </div>
-    </section>
-
-<section class="join" id="join" data-nav data-guest>
-      <div class="wrap join__grid">
-        <div>
-          <span class="chapter__time">Night</span>
-          <h2 class="display" data-split>Keep your day <em>with you.</em></h2>
-          <p class="lead" data-reveal>An account is optional. Make one if you want your streaks, plan and settings saved and synced across your devices.</p>
-          <ul class="perks" data-reveal>
-            <li>Your day and habits saved in the cloud</li>
-            <li>One confirmation email, nothing spammy</li>
-            <li>Leave any time and take your data with you</li>
-          </ul>
-        </div>
-        <div data-reveal><AuthCard client:load /></div>
       </div>
     </section>
   </main>
