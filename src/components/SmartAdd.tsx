@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Icon, { Glyph } from './Icon';
 import { provider, broadcast, localContext, SECTION_FOR, type Intent, type LocalContext } from '../lib/intent';
 
 const CAT_LABEL = { food: 'Food', move: 'Transport', fun: 'Fun', home: 'Home' } as const;
@@ -48,7 +49,7 @@ export default function SmartAdd() {
     <div className="ask glass spot" data-reveal>
       <form onSubmit={submit} role="search" aria-label="Tell day2day what you did">
         <label className="ask__label" htmlFor="ask-input">
-          <span className="ask__spark" aria-hidden="true">✦</span>
+          <span className="ask__spark" aria-hidden="true"><Icon name="spark" size={18} /></span>
           {ctx ? `${ctx.greeting}${/[?!.]$/.test(ctx.greeting) ? '' : '.'} What’s happening?` : 'What’s happening?'}
         </label>
         <div className="ask__row">
@@ -76,7 +77,7 @@ export default function SmartAdd() {
       </div>
 
       <p className="ask__result" role="status" aria-live="polite">
-        {result ? (<><span aria-hidden="true">{result.icon}</span> {result.text} <small>Understood {result.via === 'on-device' ? 'on your device, nothing was sent anywhere' : 'with AI'}.</small></>) : (
+        {result ? (<><span aria-hidden="true"><Glyph e={result.icon} /></span> {result.text} <small>Understood {result.via === 'on-device' ? 'on your device, nothing was sent anywhere' : 'with AI'}.</small></>) : (
           <small>{ctx ? `Suggestions follow your clock (${ctx.clock}${ctx.timeZone ? ', ' + ctx.timeZone.replace('_', ' ') : ''}). ` : ''}Type it, and the right tool below fills itself in.</small>
         )}
       </p>

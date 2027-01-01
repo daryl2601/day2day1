@@ -9,6 +9,7 @@ import Money from '../components/Money.tsx';
 import Notes from '../components/Notes.tsx';
 import Mood from '../components/Mood.tsx';
 import Recap from '../components/Recap.tsx';
+import DayBrief from '../components/DayBrief.tsx';
 import Reminders from '../components/Reminders.tsx';
 ---
 <Base title="My day · day2day" description="Your day, tuned to where you are: live weather, air, sun and nearby places, with a planner that fits real conditions." sky={0.36} noindex>
@@ -27,6 +28,7 @@ import Reminders from '../components/Reminders.tsx';
           <Money client:idle />
           <Notes client:idle />
           <Mood client:idle />
+          <DayBrief client:load />
           <Recap client:idle />
           <Reminders client:idle />
         </div>

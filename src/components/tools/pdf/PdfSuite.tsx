@@ -313,7 +313,7 @@ function SignPdf() {
 }
 
 export default function PdfSuite({ slug }: { slug: string }) {
-  const m = slug.match(/^compress-pdf-to-(\d+)(kb|mb)$/);
+  const m = slug.match(/^compress-pdf-(?:to|under)-(\d+)(kb|mb)$/);
   if (slug === 'compress-pdf') return <CompressPdf />;
   if (m) return <CompressPdf target={Number(m[1]) * (m[2] === 'mb' ? 1048576 : 1024)} />;
   if (slug === 'merge-pdf') return <MergePdf />;

@@ -6,6 +6,7 @@ import {
 import { adviceFor, localPlan } from '../lib/advise';
 import { authToken } from '../lib/sync';
 import { supabase } from '../lib/supabase';
+import Icon, { Glyph } from './Icon';
 
 const TYPE_LABEL: Record<PlaceType, string> = { cafe: 'Café', park: 'Park', pharmacy: 'Pharmacy', grocery: 'Groceries', gym: 'Gym', library: 'Library', atm: 'ATM' };
 const TYPE_ICON: Record<PlaceType, string> = { cafe: '☕', park: '🌳', pharmacy: '💊', grocery: '🛒', gym: '🏋️', library: '📚', atm: '🏧' };
@@ -159,7 +160,7 @@ export default function Today() {
         <h1 className="display">{place ? <>{place.city ?? 'Your area'}, <em>right now.</em></> : <>Where are <em>you?</em></>}</h1>
         {wx && d && (
           <p className="lead">
-            {d.icon} {d.label}, {wx.now.temp}°C (feels {wx.now.feels}°). Sunrise {fmtH(wx.sunrise)}, sunset {fmtH(wx.sunset)}.
+            <Glyph e={d.icon} /> {d.label}, {wx.now.temp}°C (feels {wx.now.feels}°). Sunrise {fmtH(wx.sunrise)}, sunset {fmtH(wx.sunset)}.
             {wx.aqi !== null && <> Air: {aqiLabel(wx.aqi).toLowerCase()}.</>}
           </p>
         )}
@@ -169,7 +170,7 @@ export default function Today() {
         {status === 'noplace' && <p className="lead">We do not know where you are yet, and that is fine. Type a city or share your location and the whole page tunes to it.</p>}
 
         <div className="locbar">
-          <span className="tag">{place?.precise ? '📍 exact location' : place ? `≈ from your time zone · ${name}` : 'no location yet'}</span>
+          <span className="tag">{place?.precise ? <><Icon name="pin" size={14} /> exact location</> : place ? `≈ from your time zone · ${name}` : 'no location yet'}</span>
           {!place?.precise && <button className="btn" onClick={goExact}>Use my exact location</button>}
           {place?.precise && <button className="btn btn--ghost" onClick={forget}>Forget my location</button>}
           <form onSubmit={pickCity} className="cityform">
@@ -180,7 +181,7 @@ export default function Today() {
         {locMsg && <p className="hint" role="status">{locMsg}</p>}
         <p className="hint">Your exact position stays on this device. Only weather and place-name lookups use it, and the AI planner sees a rounded summary, never coordinates.</p>
         <p className="hint synced">
-          {signedIn ? (sync === 'synced' ? '☁️ Synced to your account' : sync === 'syncing' ? '☁️ Syncing…' : sync === 'error' ? <>☁️ We could not sync just now. Your changes are safe on this device. <button className="btn btn--ghost" onClick={() => window.dispatchEvent(new Event('d2d:sync-retry'))}>Try again</button></> : '☁️ Signed in') : <><a href="/login/">Sign in</a> to sync across devices and unlock the AI planner.</>}
+          {signedIn ? (sync === 'synced' ? <><Icon name="cloud" size={14} /> Synced to your account</> : sync === 'syncing' ? <><Icon name="cloud" size={14} /> Syncing…</> : sync === 'error' ? <><Icon name="cloud" size={14} /> We could not sync just now. Your changes are safe on this device. <button className="btn btn--ghost" onClick={() => window.dispatchEvent(new Event('d2d:sync-retry'))}>Try again</button></> : '☁️ Signed in') : <><a href="/login/">Sign in</a> to sync across devices and unlock the AI planner.</>}
         </p>
       </header>
 
@@ -189,7 +190,7 @@ export default function Today() {
           <div className="widget__head"><b id="sim-h">Live day simulator</b><span>drag through your next 24 hours</span></div>
           <div className="sim__read">
             <div className="sim__time">{slot.label}<small>{idx === 0 ? 'now' : `+${idx}h`}</small></div>
-            <div className="sim__now"><span aria-hidden="true">{sd.icon}</span><b>{sd.label}</b><span>{slot.temp}°C · {slot.rain}% rain · UV {slot.uv} · wind {slot.wind} km/h</span></div>
+            <div className="sim__now"><span aria-hidden="true"><Glyph e={sd.icon} /></span><b>{sd.label}</b><span>{slot.temp}°C · {slot.rain}% rain · UV {slot.uv} · wind {slot.wind} km/h</span></div>
             <button className="btn btn--ghost" onClick={() => { if (idx >= 24) setIdx(0); setPlaying((p) => !p); }} aria-pressed={playing}>{playing ? 'Pause' : '▶ Play the day'}</button>
           </div>
           <input className="scrub" type="range" min={0} max={Math.min(24, slots.length - 1)} step={1} value={idx} onChange={(e) => { setPlaying(false); setIdx(Number(e.target.value)); }} aria-label="Hours from now" aria-valuetext={`${slot.label}, ${sd.label}, ${slot.temp} degrees`} />
@@ -197,7 +198,7 @@ export default function Today() {
             {slots.map((s, i) => (
               <button key={i} role="listitem" className={`ribbon__h${i === idx ? ' is-on' : ''}`} onClick={() => { setPlaying(false); setIdx(i); }} aria-label={`${s.label}, ${describe(s.code).label}, ${s.temp} degrees`}>
                 <i style={{ height: `${Math.max(s.rain, 4)}%` }} aria-hidden="true" />
-                <span aria-hidden="true">{describe(s.code).icon}</span>
+                <span aria-hidden="true"><Glyph e={describe(s.code).icon} /></span>
                 <b>{s.temp}°</b>
                 <small>{s.label.slice(0, 2)}</small>
               </button>
@@ -205,7 +206,7 @@ export default function Today() {
           </div>
           <ul className="advice">
             {advice.map((a, i) => (
-              <li key={i}><span aria-hidden="true">{a.icon}</span><div><b>{a.title}</b><p>{a.why}</p></div></li>
+              <li key={i}><span aria-hidden="true"><Glyph e={a.icon} /></span><div><b>{a.title}</b><p>{a.why}</p></div></li>
             ))}
           </ul>
         </section>
@@ -219,13 +220,13 @@ export default function Today() {
           {types.length > 1 && (
             <div className="chips" role="group" aria-label="Filter places">
               <button className="chip" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All</button>
-              {types.map((t) => <button key={t} className="chip" aria-pressed={filter === t} onClick={() => setFilter(t)}>{TYPE_ICON[t]} {TYPE_LABEL[t]}</button>)}
+              {types.map((t) => <button key={t} className="chip" aria-pressed={filter === t} onClick={() => setFilter(t)}><Glyph e={TYPE_ICON[t]} /> {TYPE_LABEL[t]}</button>)}
             </div>
           )}
           <ul className="near">
             {shown.slice(0, 8).map((n, i) => (
               <li key={i}>
-                <span aria-hidden="true">{TYPE_ICON[n.type]}</span>
+                <span aria-hidden="true"><Glyph e={TYPE_ICON[n.type]} /></span>
                 <div><b>{n.name}</b><small>{TYPE_LABEL[n.type]} · {n.meters < 1000 ? `${n.meters} m` : `${(n.meters / 1000).toFixed(1)} km`}</small></div>
                 <a href={mapLink(n)} target="_blank" rel="noopener noreferrer">Map ↗</a>
               </li>
@@ -249,7 +250,7 @@ export default function Today() {
                 {plan.blocks.map((b, i) => (
                   <li key={i}>
                     <time>{b.time}</time>
-                    <div><b><span aria-hidden="true">{KIND_ICON[b.kind] ?? '•'}</span> {b.title}</b><p>{b.why}</p></div>
+                    <div><b><span aria-hidden="true"><Glyph e={KIND_ICON[b.kind] ?? '•'} /></span> {b.title}</b><p>{b.why}</p></div>
                     <button className="chip" onClick={() => addTask(b)} aria-label={`Add ${b.title} to my list`}>+ list</button>
                   </li>
                 ))}

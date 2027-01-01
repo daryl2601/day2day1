@@ -234,7 +234,7 @@ export default function Genie() {
             <button className="btn" type="submit" disabled={busy || !text.trim()}>Send</button>
           </form>
           <footer className="gchat__foot">
-            {signedIn ? <label><input type="checkbox" checked={search} onChange={(e) => setSearch(e.target.checked)} /> Check what’s current online</label> : <span><a href="/login/">Sign in</a> for the full AI that thinks with you and checks what’s trending.</span>}
+            {signedIn ? <label><input type="checkbox" checked={search} onChange={(e) => setSearch(e.target.checked)} /> Check what’s current online</label> : <span>Answers right now, no sign-in needed. <a href="/login/">Sign in</a> once (same login everywhere) for the full AI that checks what’s trending.</span>}
             <button className="linkbtn" onClick={rest}>Rest for today</button>
           </footer>
         </section>
